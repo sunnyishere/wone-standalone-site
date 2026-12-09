@@ -40,15 +40,18 @@ document.addEventListener('DOMContentLoaded', function () {
     allViewAllBtns.forEach(btn => {
         btn.addEventListener('click', function (e) {
             e.preventDefault();
-            const targetCateId = this.getAttribute('data-cate-id');
+            // 只用库下发的分类整段 slug，禁止再拼业务 cateId（防双尾 / 纯段错链）
             const targetCateName = this.getAttribute('data-cate-name');
+            if (!targetCateName) {
+                return;
+            }
             let targetLangUrl = this.getAttribute('data-lang-url');
             if (!targetLangUrl){
                 targetLangUrl = "";
             }
 
             const baseUrl = topNavPageName ? `/${topNavPageName}` : '';
-            const jumpUrl = `${baseUrl}/${targetCateName}-${targetCateId}`;
+            const jumpUrl = `${baseUrl}/${targetCateName}`;
             const finalUrl = jumpUrl.replace(/\/+/g, '/');
 
             window.location.href = targetLangUrl + finalUrl;

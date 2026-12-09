@@ -52,8 +52,12 @@ public class SiteMenuUtils {
         return data.langList;
     }
 
+    /** 菜单网址段列表（slug_url），供路径合法性等使用 */
     public static List<String> getNameList(String domain) {
-        return getMenuPages(domain).stream().map(SitePage::getPageName).collect(Collectors.toList());
+        return getMenuPages(domain).stream()
+                .map(SitePage::resolvePathSlug)
+                .filter(slug -> slug != null && !slug.isEmpty())
+                .collect(Collectors.toList());
     }
 
     /**

@@ -95,6 +95,18 @@ public class ThymeleafUtils {
     }
 
     /**
+     * 菜单页网址段：只认对象上的 slugUrl（空串表示未回填/异常）。
+     * 用于 topNavPages / navItem 拼链；显示名仍用 i18nName / pageName。
+     */
+    public static String resolvePageSlug(Object page) {
+        if (page == null) {
+            return "";
+        }
+        String slug = readMapOrBeanString(page, "slugUrl", "getSlugUrl");
+        return slug == null ? "" : slug.trim();
+    }
+
+    /**
      * 拼分类 URL slug 段：库值非空则原样 trim；空则 {@link #normalizeString}(name)。
      * 勿与详情 {@link #resolveSlugUrl}（smartSlug 兜底）混用。
      */

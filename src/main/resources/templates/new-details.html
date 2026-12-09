@@ -82,7 +82,7 @@
                     <span th:title="${news.author}" aria-hidden="false" th:aria-label="${news.author}" class="am-icon-user am-padding-right-xs" style="color:#5C779F;"></span>
                     <a th:title="${news.author}" th:href="${currentPathLang} + (${#lists.isEmpty(topNavPages.?[pageType == 6])} ?
                                    '/' :
-                                   ('/' + ${#strings.replace(#strings.trim(topNavPages.?[pageType == 6][0].pageName), ' ', '-')}))" aria-hidden="false" th:aria-label="${news.author}" style="color:#5C779F;" th:text="${news.author}"></a>
+                                   ('/' + ${#normalizer.resolvePageSlug(topNavPages.?[pageType == 6][0])}))" aria-hidden="false" th:aria-label="${news.author}" style="color:#5C779F;" th:text="${news.author}"></a>
                     <span th:title="${news.title}" aria-hidden="false" th:aria-label="${news.title}" class="am-padding-left" style="color:#999999;"
                        th:text="${#dates.format(news.created, 'MM/dd/yyyy')}"></span>
                 </div>
@@ -127,9 +127,8 @@
                         ${currentPathLang} +
                         (${#lists.isEmpty(topNavPages.?[pageType == 5])} ?
            '/' :
-           ('/' + ${#strings.replace(#strings.trim(topNavPages.?[pageType == 5][0].pageName), ' ', '-')} + '/') ) +
-           ${#normalizer.resolveSlugUrl(news.slugUrl, news.title)} + '-' +
-           ${news.id}">
+           ('/' + ${#normalizer.resolvePageSlug(topNavPages.?[pageType == 5][0])} + '/') ) +
+           ${#normalizer.resolveSlugUrl(news.slugUrl, news.title)}">
                                             <span class="dd-clamp-text-1 am-text-bold" th:text="${news.i18nTitle}">Resistance
                                                 and
                                                 Leakage

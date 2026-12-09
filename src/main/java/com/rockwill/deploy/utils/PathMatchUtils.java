@@ -8,7 +8,6 @@ import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.util.ObjectUtils;
 
 import java.util.*;
@@ -36,28 +35,28 @@ public class PathMatchUtils {
         patterns.add(new PathPattern(Pattern.compile("^/account/(login|logout)$"), PathPatternType.ACCOUNT));
         patterns.add(new PathPattern(Pattern.compile("^/comments/(list|replies|add|like|states)$"), PathPatternType.COMMENTS));
 
-        // 详情页 /menuName/detail/title-id
+        // 详情页 /menuName/detail/{整段 slug}（可已含历史 id；不再要求剥尾部业务 id）
         patterns.add(new PathPattern(
-                Pattern.compile("^/(?<menuName>[a-zA-Z0-9_%\\-]+)/detail/(?<title>.+?)-(?<id>\\d+)$"),
+                Pattern.compile("^/(?<menuName>[a-zA-Z0-9_%\\-]+)/detail/(?<title>[^/]+)$"),
                 PathPatternType.DETAIL
         ));
 
-        // 分类分页 /menuName/docName-id-pageNum
+        // 型号页 /menuName/…-series{id} → /public/url（须在宽分类规则之前）
         patterns.add(new PathPattern(
-                Pattern.compile("^/(?<menuName>[a-zA-Z0-9_%\\-]+)/(?!detail/)(?<docName>.+?)-(?<id>\\d+)(?:-(?<pageNum>\\d+))?$"),
-                PathPatternType.CATEGORY_PAGINATION
-        ));
-
-        // 多级路径 /menuName/xxx-id
-        patterns.add(new PathPattern(
-                Pattern.compile("^/(?<menuName>[a-zA-Z0-9_%\\-]+)/([^/]+)-(?<id>[a-zA-Z0-9]+)$"),
+                Pattern.compile("^/(?<menuName>[a-zA-Z0-9_%\\-]+)/(?<docName>.+)-(?<id>series\\d+)$"),
                 PathPatternType.MULTI_LEVEL
         ));
 
-        // 分类带ID /menuName/docName/id-num
+        // 二级分类 /menuName/{父段}/{叶子整段}（叶子可由 knowledge 再判页码）
         patterns.add(new PathPattern(
-                Pattern.compile("^/(?<menuName>[a-zA-Z0-9_%\\-]+)/(?<docName>[^/]+)/(?<id>[a-zA-Z0-9_%\\-]+)-(?<pageNum>\\d+)$"),
+                Pattern.compile("^/(?<menuName>[a-zA-Z0-9_%\\-]+)/(?<parentSlug>[^/]+)/(?<docName>[^/]+)$"),
                 PathPatternType.CATEGORY_WITH_ID
+        ));
+
+        // 一级分类 / 无 detail 的内容段：整段 docName 原样转发，由 knowledge 查 slug / 剥页码
+        patterns.add(new PathPattern(
+                Pattern.compile("^/(?<menuName>[a-zA-Z0-9_%\\-]+)/(?!detail/)(?<docName>[^/]+)$"),
+                PathPatternType.CATEGORY_PAGINATION
         ));
 
 
@@ -136,23 +135,20 @@ public class PathMatchUtils {
                     return matchResult;
                 }
                 Map<String, String> params = extractNamedGroups(matcher);
-                if (pattern.type == PathPatternType.CATEGORY_WITH_ID
-                        || pattern.type == PathPatternType.CATEGORY_PAGINATION) {
-                    if (!params.containsKey("pageNum")) {
-                        params.put("pageNum", "1");
-                    }
-                }
+                // 分类页码改由 knowledge 按库 slug_url 整段命中后再剥；此处不再默认塞 pageNum=1 / 业务 id
                 if (pattern.type == PathPatternType.MULTI_LEVEL) {
                     String id = params.get("id");
-                    if (!id.startsWith("series") && !NumberUtils.isCreatable(id)) {
+                    // 仅保留 -series{数字}；其它单段已走 CATEGORY_PAGINATION
+                    if (id == null || !id.toLowerCase(Locale.ROOT).startsWith("series")) {
                         matchResult.setIllegal(true);
                     }
                 }
                 if (params.get("menuName") != null) {
-                    boolean isLegal =  SiteMenuUtils.getMenuPages(domain).stream()
-                            .filter(sitePage -> sitePage.getPageName() != null)
-                            .anyMatch(sitePage -> sitePage.getPageName()
-                                    .equalsIgnoreCase(params.get("menuName").trim()));
+                    String menuName = params.get("menuName").trim();
+                    boolean isLegal = SiteMenuUtils.getMenuPages(domain).stream()
+                            .map(SitePage::resolvePathSlug)
+                            .filter(slug -> slug != null && !slug.isEmpty())
+                            .anyMatch(slug -> slug.equalsIgnoreCase(menuName));
                     if (!isLegal) {
                         matchResult.setIllegal(true);
                     }
@@ -243,7 +239,7 @@ public class PathMatchUtils {
     private static Map<String, String> extractNamedGroups(Matcher matcher) {
         Map<String, String> params = new HashMap<>();
         try {
-            for (String groupName : Arrays.asList("menuName", "docName", "title", "id", "pageNum", "categoryName", "searchKey", "categoryId")) {
+            for (String groupName : Arrays.asList("menuName", "docName", "parentSlug", "title", "id", "pageNum", "categoryName", "searchKey", "categoryId")) {
                 try {
                     String value = matcher.group(groupName);
                     if (value != null) {

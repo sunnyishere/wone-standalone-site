@@ -24,6 +24,9 @@ public class SitePage implements Serializable {
     /** 页面名称（可自定义修改） */
     private String pageName;
 
+    /** 菜单页网址段（对外路径；可与 pageName 不一致） */
+    private String slugUrl;
+
     /** 页面名称多语种译文（getMenu 接口按当前语种返回，导航/面包屑显示用） */
     private String i18nName;
 
@@ -80,6 +83,11 @@ public class SitePage implements Serializable {
         public static final int PROFILE=6;
         public static final int SUCCESS_REFERENCE=7;
         public static final int BLOG=8;
+    }
+
+    /** 菜单网址段：只认 slugUrl */
+    public String resolvePathSlug() {
+        return slugUrl == null ? "" : slugUrl.trim();
     }
 
 }

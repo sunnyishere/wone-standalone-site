@@ -207,11 +207,8 @@ public final class ArticleAboutUtils {
      */
     private static SitePage matchMenuPage(String href, List<SitePage> menuPages) {
         for (SitePage menuPage : menuPages) {
-            if (menuPage.getPageName() == null) {
-                continue;
-            }
-            String menuName = menuPage.getPageName().trim();
-            if (menuName.isEmpty()) {
+            String menuName = menuPage.resolvePathSlug();
+            if (menuName == null || menuName.isEmpty()) {
                 continue;
             }
             String prefix = menuName + "/";

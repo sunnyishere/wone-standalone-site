@@ -109,11 +109,9 @@
                                ${#lists.isEmpty(topNavPages.?[pageType == 4]) ?
                     '/' :
                     '/' +
-                    #strings.replace(#strings.trim(topNavPages.?[pageType == 4][0].pageName), ' ', '-') +
+                    #normalizer.resolvePageSlug(topNavPages.?[pageType == 4][0]) +
                     '/' +
-                    #normalizer.resolveSlugUrl(index.slugUrl, index.name) +
-                    '-' +
-                    index.id}">
+                    #normalizer.resolveSlugUrl(index.slugUrl, index.name)}">
                             </a>
                         </li>
                     </ul>
@@ -139,7 +137,7 @@
                                th:href="${currentPathLang} + ${#lists.isEmpty(topNavPages.?[pageType == 4]) ?
                     '/' :
                     '/' +
-                    #strings.replace(#strings.trim(topNavPages.?[pageType == 4][0].pageName), ' ', '-') +
+                    #normalizer.resolvePageSlug(topNavPages.?[pageType == 4][0]) +
                     '/' +
                     #strings.replace(#strings.trim('oldest-first'), ' ', '-') + '-883325'}">
                             </a>
@@ -151,7 +149,7 @@
                                ${currentPathLang} + ${#lists.isEmpty(topNavPages.?[pageType == 4]) ?
                     '/' :
                     '/' +
-                    #strings.replace(#strings.trim(topNavPages.?[pageType == 4][0].pageName), ' ', '-') +
+                    #normalizer.resolvePageSlug(topNavPages.?[pageType == 4][0]) +
                     '/' +
                     #strings.replace(#strings.trim('newest-first'), ' ', '-') + '-632325'}">
                             </a>
@@ -168,16 +166,16 @@
                     <article class="library-list-card"
                              th:each="item : ${pageData.rows}"
                              th:data-detail-url="${currentPathLang} + '/' +
-                             ${#strings.replace(#strings.trim(pageName), ' ', '-')} + '/detail/' +
-                             ${#normalizer.resolveSlugUrl(item.slugUrl, item.name)} + '-' + ${item.id}"
+                             ${pageName} + '/detail/' +
+                             ${#normalizer.resolveSlugUrl(item.slugUrl, item.name)}"
                              th:title="${item.name}"
                              role="link"
                              tabindex="0">
                         <!-- 静态化服务通过该类名收集详情页 URL。 -->
                         <a class="library-detail-link"
                            th:href="${currentPathLang} + '/' +
-                           ${#strings.replace(#strings.trim(pageName), ' ', '-')} + '/detail/' +
-                           ${#normalizer.resolveSlugUrl(item.slugUrl, item.name)} + '-' + ${item.id}"
+                           ${pageName} + '/detail/' +
+                           ${#normalizer.resolveSlugUrl(item.slugUrl, item.name)}"
                            th:title="${item.name}"
                            tabindex="-1"
                            aria-hidden="true"></a>

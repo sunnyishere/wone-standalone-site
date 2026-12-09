@@ -89,9 +89,9 @@ basePath = ${websitePath + pageName}">
                     <a class="inline-a-link" th:title="${index.i18nTitle}" aria-hidden="false" th:aria-label="${index.i18nTitle}"
                        th:href="${currentPathLang} + ${
                         (#lists.isEmpty(topNavPages.?[pageType == 3]) ? '/' :
-                            '/' + #strings.replace(#strings.trim(topNavPages.?[pageType == 3][0].pageName), ' ', '-') + '/'
+                            '/' + #normalizer.resolvePageSlug(topNavPages.?[pageType == 3][0]) + '/'
                         ) +
-                        #normalizer.resolveSlugUrl(index.slugUrl, index.title) + '-' + index.id
+                        #normalizer.resolveSlugUrl(index.slugUrl, index.title)
                     }">
                         <div class="image-box3">
                             <img th:alt="${index.i18nTitle}" th:src="${index.iconUrl}" class="image-square">
@@ -108,7 +108,7 @@ basePath = ${websitePath + pageName}">
                             <a class="device-aware-link" aria-hidden="false" th:aria-label="${index.author}" th:title="${index.author}"
                                th:href="${currentPathLang} + (${#lists.isEmpty(topNavPages.?[pageType == 6])} ?
                                                '/' :
-                                               ('/' + ${#strings.replace(#strings.trim(topNavPages.?[pageType == 6][0].pageName), ' ', '-')}))" style="border: none">
+                                               ('/' + ${#normalizer.resolvePageSlug(topNavPages.?[pageType == 6][0])}))" style="border: none">
                                 <span th:text="${index.author}"></span>
                             </a>
                         </div>

@@ -60,13 +60,13 @@
                     </a>
                     <ul class="m-nav am-nav am-nav-pills am-fl" style="margin-top: 10px;">
                         <li th:each="navItem : ${topNavPages.?[pageType == 1]}"
-                            th:class="${navItem.pageName == pageName ? 'nav-hover' : ''}">
+                            th:class="${#normalizer.resolvePageSlug(navItem) == pageName ? 'nav-hover' : ''}">
                             <a  th:href="${currentPathLang==''?'/':currentPathLang}" th:text="${navItem.i18nName}"></a>
                         </li>
 
                         <li th:each="navItem : ${topNavPages.?[pageType != 1]}"
-                            th:class="${navItem.pageName == pageName ? 'nav-hover' : ''}">
-                            <a  th:href="${currentPathLang} + '/' + ${navItem.pageName}" th:text="${navItem.i18nName}"></a>
+                            th:class="${#normalizer.resolvePageSlug(navItem) == pageName ? 'nav-hover' : ''}">
+                            <a  th:href="${currentPathLang} + '/' + ${#normalizer.resolvePageSlug(navItem)}" th:text="${navItem.i18nName}"></a>
                         </li>
 
                     </ul>

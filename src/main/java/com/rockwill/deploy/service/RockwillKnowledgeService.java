@@ -918,7 +918,7 @@ public class RockwillKnowledgeService {
 
     /**
      * 获取用于语种名称解析的菜单页列表：优先取 model 中合并自通用上下文缓存的
-     * topNavPages（元素为 Map 快照，按 pageType/i18nName/pageName 三字段还原），
+     * topNavPages（元素为 Map 快照，按 pageType/i18nName/pageName/slugUrl 还原），
      * 缓存未命中或结构异常时回退 SiteMenuUtils 本地菜单。
      *
      * @param model 页面模型（读取合并后的 topNavPages）
@@ -945,6 +945,8 @@ public class RockwillKnowledgeService {
                     page.setI18nName(i18nName instanceof String ? (String) i18nName : null);
                     Object pageName = entry.get("pageName");
                     page.setPageName(pageName instanceof String ? (String) pageName : null);
+                    Object slugUrl = entry.get("slugUrl");
+                    page.setSlugUrl(slugUrl instanceof String ? (String) slugUrl : null);
                     restored.add(page);
                 }
                 return restored;
@@ -1051,8 +1053,8 @@ public class RockwillKnowledgeService {
      * <li>typeLabel：行 type（SearchScope.code）经 {@link SearchScope#fromCode} 归一化后取
      * 英文默认文案（如 Products/Products/Documents 口径由模板大写渲染）；type 缺失或未知时置空</li>
      * <li>detailUrlPrefix：按行 type 对应的站点页面类型从菜单页解析详情链接前缀——
-     * 产品/资料为 {菜单页pageName}/detail/，解决方案/成功案例/blog 为 {菜单页pageName}/；
-     * 菜单缺失时回退 ''，由模板侧兜底</li>
+     * 取 {@link SitePage#resolvePathSlug()}（只认 slugUrl）；产品/资料为 {slug}/detail/，
+     * 解决方案/成功案例/blog 为 {slug}/；菜单缺失时回退 '/'，由模板侧兜底</li>
      * </ul>
      *
      * @param rows 远程接口返回的行数据数组（可为 null）
@@ -1079,22 +1081,22 @@ public class RockwillKnowledgeService {
     }
 
     /**
-     * 解析行数据的详情链接前缀：scope 经 pageType 映射匹配菜单页取 pageName
-     * （空格折叠为连字符，与列表模板链接口径一致）。产品(PRODUCTS)与资料(DOCUMENTS)
-     * 前缀含 /detail/ 段，解决方案/成功案例/blog 直接为菜单页路径段。
+     * 解析行数据的详情链接前缀：scope 经 pageType 映射匹配菜单页，取 {@link SitePage#resolvePathSlug()}
+     * （只认 slugUrl）。产品(PRODUCTS)与资料(DOCUMENTS)前缀含 /detail/ 段，
+     * 解决方案/成功案例/blog 直接为菜单页路径段。
      * 菜单页数据源与语种名称解析同源（缓存 topNavPages 优先，回退本地菜单）。
      *
      * @param scope 行内容类型
      * @param host 当前请求归一化域名（回退本地菜单时使用）
      * @param model 页面模型（读取合并后的 topNavPages）
-     * @return 形如 /{pageName}/ 或 /{pageName}/detail/ 的前缀；菜单页缺失时返回 /
+     * @return 形如 /{slugUrl}/ 或 /{slugUrl}/detail/ 的前缀；菜单页缺失或 slug 空时返回 /
      */
     private String resolveDetailUrlPrefix(SearchScope scope, String host, Map<String, Object> model) {
         if (scope.getPageType() != null) {
             for (SitePage menuPage : topNavPagesForScope(model, host)) {
                 if (scope.getPageType().equals(menuPage.getPageType())
-                        && StringUtils.isNotBlank(menuPage.getPageName())) {
-                    String seg = "/" + StringUtils.replace(StringUtils.trim(menuPage.getPageName()), " ", "-") + "/";
+                        && StringUtils.isNotBlank(menuPage.resolvePathSlug())) {
+                    String seg = "/" + menuPage.resolvePathSlug() + "/";
                     boolean withDetail = SearchScope.PROD == scope || SearchScope.DOCUMENT == scope;
                     return withDetail ? seg + "detail/" : seg;
                 }

@@ -120,7 +120,7 @@ public class StaticizeTriggerController {
         for (SitePage sitePage : SiteMenuUtils.getMenuPages(standaloneSyncEvent.getDeployDomain())) {
             if (entityType.getPageType() == sitePage.getPageType().intValue()
                     || (entityType.getPageType() == 0 && sitePage.getPageType().equals(standaloneSyncEvent.getEntityId()))) {
-                String pageName = sitePage.getPageName();
+                String pageName = sitePage.resolvePathSlug();
                 String domainPrefix = standaloneSyncEvent.getDeployDomain().equals(brandConfig.getDomain())
                         ? ""
                         : "/" + standaloneSyncEvent.getDeployDomain();

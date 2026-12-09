@@ -238,7 +238,7 @@ public class StaticPageService {
                 if (sitePage.getPageType() != SitePage.SitePageType.HOME) {
                     continue;
                 }
-                String pageName = prefixWithLang(lang, sitePage.getPageName());
+                String pageName = prefixWithLang(lang, sitePage.resolvePathSlug());
                 DomainHtmlVo domainHtmlVo = knowledgeService.getFromApi(jobRestTemplate, getApiPath(domain, pageName), domain);
                 if (domainHtmlVo != null && !ObjectUtils.isEmpty(domainHtmlVo.getHtmlContent())) {
                     saveHtml(domain, lang, domainHtmlVo.getHtmlContent());
@@ -276,7 +276,7 @@ public class StaticPageService {
                         sitePage.getPageType(), domain, lang);
                 continue;
             }
-            String pageName = prefixWithLang(lang, sitePage.getPageName());
+            String pageName = prefixWithLang(lang, sitePage.resolvePathSlug());
             String menuPath = getApiPath(domain, pageName);
             DomainHtmlVo domainHtmlVo = knowledgeService.getFromApi(jobRestTemplate, menuPath, domain);
             if (domainHtmlVo != null &&  domainHtmlVo.getHttpErrCode()==404){
@@ -329,9 +329,10 @@ public class StaticPageService {
         List<CompletableFuture<Void>> futures = new ArrayList<>();
         if (domainHtmlVo.getTotalPages() != null && domainHtmlVo.getTotalPages() > 1) {
             for (int p = 1; p <= domainHtmlVo.getTotalPages(); p++) {
-                String menuName = sitePage.getPageName() + "-" + p;
+                String menuName = sitePage.resolvePathSlug() + "-" + p;
                 if (catePage != null) {
-                    menuName = sitePage.getPageName() + "/" + catePage.getPageName() + "-" + catePage.getId() + "-" + p;
+                    // catePage.pageName 已是库 slug 段（可含历史 id），不再拼 cateId
+                    menuName = sitePage.resolvePathSlug() + "/" + catePage.getPageName() + "-" + p;
                 }
                 if (!ObjectUtils.isEmpty(lang)) {
                     menuName = lang + "/" + menuName;
@@ -397,7 +398,7 @@ public class StaticPageService {
         if (sitePage.getPageType() == SitePage.SitePageType.DOCUMENTS) {
             //资料 语言及排序分类页
             for (String sort : docFixedList) {
-                String docName = sitePage.getPageName() + "/" + sort;
+                String docName = sitePage.resolvePathSlug() + "/" + sort;
                 if (!ObjectUtils.isEmpty(lang)) {
                     docName = lang + "/" + docName;
                 }
@@ -433,7 +434,8 @@ public class StaticPageService {
     }
 
     private List<CompletableFuture<Void>>  processSubCategory(SitePage menu, SitePage sitePage, String lang, String domain) {
-        String docName = menu.getPageName() + "/" + sitePage.getPageName() + "-" + sitePage.getId();
+        // sitePage.pageName 已是分类库 slug 段，不再拼 id
+        String docName = menu.resolvePathSlug() + "/" + sitePage.getPageName();
         if (!ObjectUtils.isEmpty(lang)) {
             docName = lang + "/" + docName;
         }
@@ -466,17 +468,13 @@ public class StaticPageService {
         }
         boolean incrementalEnabled = isIncrementalDetailType(sitePage.getPageType(), updatedIdsByType);
         Set<Long> validIdSet = getUpdatedIdsByPageType(sitePage.getPageType(), updatedIdsByType);
+        // 增量命中：用本页 rows 里更新 id 的库 slug 对齐详情链；不再只靠 URL 含 "-业务id"（纯段会漏刷）
+        Set<String> deltaSlugSegments = incrementalEnabled
+                ? collectDeltaSlugSegments(domainHtmlVo, validIdSet) : Collections.emptySet();
         List<String> detailUrlList = getDetailLinkFromPage(domainHtmlVo.getHtmlContent(), cssQuery);
         for (String detailUrl : detailUrlList) {
-            boolean isDeltaId = false;
-            if (incrementalEnabled) {
-                for (Long id : validIdSet) {
-                    if (detailUrl.contains("-" + id.toString())) {
-                        isDeltaId = true;
-                        break;
-                    }
-                }
-            }
+            boolean isDeltaId = !incrementalEnabled
+                    || isIncrementalDetailHit(detailUrl, validIdSet, deltaSlugSegments);
             if ((incrementalEnabled && !isDeltaId) || detailUrlNap.get(domain).contains(detailUrl)) {
                 continue;
             }
@@ -546,6 +544,107 @@ public class StaticPageService {
         }
         Set<Long> ids = updatedIdsByType.get(pageType.intValue());
         return ids == null ? Collections.emptySet() : ids;
+    }
+
+    /**
+     * 从当前列表页 model.pageData.rows 收集「本次更新 id」对应的库 slug 段（与出链 resolveSlugUrl 同口径）。
+     */
+    @SuppressWarnings("unchecked")
+    private Set<String> collectDeltaSlugSegments(DomainHtmlVo domainHtmlVo, Set<Long> validIdSet) {
+        Set<String> slugs = new HashSet<>();
+        if (domainHtmlVo == null || domainHtmlVo.getModelMap() == null
+                || validIdSet == null || validIdSet.isEmpty()) {
+            return slugs;
+        }
+        Object pageDataObj = domainHtmlVo.getModelMap().get("pageData");
+        if (!(pageDataObj instanceof Map)) {
+            return slugs;
+        }
+        Object rowsObj = ((Map<?, ?>) pageDataObj).get("rows");
+        if (!(rowsObj instanceof List)) {
+            return slugs;
+        }
+        for (Object rowObj : (List<?>) rowsObj) {
+            if (!(rowObj instanceof Map)) {
+                continue;
+            }
+            Map<String, Object> row = (Map<String, Object>) rowObj;
+            Long id = toLongId(row.get("id"));
+            if (id == null || !validIdSet.contains(id)) {
+                continue;
+            }
+            String slugFromDb = row.get("slugUrl") == null ? null : String.valueOf(row.get("slugUrl"));
+            String title = firstNonBlank(
+                    row.get("pName"), row.get("name"), row.get("title"), row.get("i18nName"), row.get("i18nTitle"));
+            String slug = ThymeleafUtils.resolveSlugUrl(slugFromDb, title);
+            if (StringUtils.hasText(slug)) {
+                slugs.add(slug.trim());
+            }
+        }
+        return slugs;
+    }
+
+    /**
+     * 增量是否刷该详情链：末段等于库 slug，或（兼容老段）URL 仍含 "-业务id"。
+     */
+    private boolean isIncrementalDetailHit(String detailUrl, Set<Long> validIdSet, Set<String> deltaSlugSegments) {
+        if (!StringUtils.hasText(detailUrl)) {
+            return false;
+        }
+        String leaf = detailUrl;
+        int slash = detailUrl.lastIndexOf('/');
+        if (slash >= 0 && slash < detailUrl.length() - 1) {
+            leaf = detailUrl.substring(slash + 1);
+        }
+        int query = leaf.indexOf('?');
+        if (query >= 0) {
+            leaf = leaf.substring(0, query);
+        }
+        if (deltaSlugSegments != null) {
+            for (String slug : deltaSlugSegments) {
+                if (StringUtils.hasText(slug) && leaf.equals(slug)) {
+                    return true;
+                }
+            }
+        }
+        if (validIdSet != null) {
+            for (Long id : validIdSet) {
+                if (id != null && detailUrl.contains("-" + id)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static Long toLongId(Object raw) {
+        if (raw == null) {
+            return null;
+        }
+        if (raw instanceof Number) {
+            return ((Number) raw).longValue();
+        }
+        try {
+            return Long.parseLong(String.valueOf(raw).trim());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private static String firstNonBlank(Object... values) {
+        if (values == null) {
+            return null;
+        }
+        for (Object value : values) {
+            if (value == null) {
+                continue;
+            }
+            String s = String.valueOf(value).trim();
+            if (!s.isEmpty() && !"null".equalsIgnoreCase(s)) {
+                return s;
+            }
+        }
+        return null;
     }
 
     List<String> getDetailLinkFromPage(String htmlContent, String cssQuery) {

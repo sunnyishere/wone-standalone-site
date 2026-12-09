@@ -77,10 +77,9 @@
                 ${#lists.isEmpty(topNavPages.?[pageType == 2]) ?
                     '/' :
                     '/' +
-                    #strings.replace(#strings.trim(topNavPages.?[pageType == 2][0].pageName), ' ', '-') +
+                    #normalizer.resolvePageSlug(topNavPages.?[pageType == 2][0]) +
                     '/' +
-                    #normalizer.resolveCategorySlugUrl(category1, category1.name) +
-                    '-' + category1.id}"
+                    #normalizer.resolveCategorySlugUrl(category1, category1.name)}"
                    th:text="${category1.i18nName}">Sub Category</a>
             </li>
             <li th:if="${category2 != null}">
@@ -88,10 +87,9 @@
                    th:href="${currentPathLang} + ${#lists.isEmpty(topNavPages.?[pageType == 2]) ?
                     '/' :
                     '/' +
-                    #strings.replace(#strings.trim(topNavPages.?[pageType == 2][0].pageName), ' ', '-') +
+                    #normalizer.resolvePageSlug(topNavPages.?[pageType == 2][0]) +
                     '/' +
-                    #normalizer.resolveCategorySlugUrl(category2, category2.name) +
-                    '-' + category2.id}"
+                    #normalizer.resolveCategorySlugUrl(category2, category2.name)}"
                    th:text="${category2.i18nName}">Sub Category</a>
             </li>
         </ol>
@@ -235,7 +233,7 @@
 
             <!-- 文档资源库 -->
             <div th:if="${faLibraryList != null and #lists.size(faLibraryList) > 0}"
-                 th:with="documentsPageName=${#lists.isEmpty(topNavPages.?[pageType == 4]) ? '' : #strings.replace(#strings.trim(topNavPages.?[pageType == 4][0].pageName), ' ', '-')}">
+                 th:with="documentsPageName=${#lists.isEmpty(topNavPages.?[pageType == 4]) ? '' : #normalizer.resolvePageSlug(topNavPages.?[pageType == 4][0])}">
                 <div id="target4" class="am-g">
                     <div class="am-u-sm-8 am-text-bold prod-h2-bg dd-clamp-text-1 am-text-lg" style="padding: 0 4px;">
                         <h2 class="inline-header" th:text="${advanced['documentation.library']}+ '&nbsp;' +${prod.shortKeywords}"></h2>
@@ -255,7 +253,7 @@
                      style="border-top: 1px solid #E6E6E6;margin-top: 10px;padding: 10px 0;">
                     <div th:each="item : ${faLibraryList}">
                         <div class="product-library-card"
-                             th:data-detail-url="${currentPathLang} + (${#strings.isEmpty(documentsPageName) ? '/' : '/' + documentsPageName + '/detail/' + #normalizer.resolveSlugUrl(item.slugUrl, item.name) + '-' + item.id})"
+                             th:data-detail-url="${currentPathLang} + (${#strings.isEmpty(documentsPageName) ? '/' : '/' + documentsPageName + '/detail/' + #normalizer.resolveSlugUrl(item.slugUrl, item.name)})"
                              th:title="${item.name}"
                              role="link"
                              tabindex="0"
@@ -660,13 +658,13 @@
                     Related Products
                 </div>
                 <div class="am-u-sm-4 am-margin-bottom-lg am-text-right" style="padding: 0 4px;">
-                    <div th:with="pageName=${topNavPages.?[pageType == 2][0]?.pageName}">
+                    <div th:with="pageName=${#normalizer.resolvePageSlug(topNavPages.?[pageType == 2][0])}">
                         <a title="More" aria-hidden="false" aria-label="More"
                            th:href="
                            ${currentPathLang} +
                         (${ (#lists.isEmpty(topNavPages.?[pageType==2])) ?
                  '/' :
-                 ('/' + #strings.replace(#strings.trim(topNavPages.?[pageType==2][0].pageName), ' ', '-')) })">
+                 ('/' + #normalizer.resolvePageSlug(topNavPages.?[pageType==2][0])) })">
                             <span style="color: #5C779F;text-decoration: underline;"
                                   th:text="${advanced['more']}">More</span>
                             <span class="p-icon-a-067 am-padding-left-sm" style="color: #5C779F"></span>
@@ -689,10 +687,9 @@
                                ${currentPathLang} +
                                (${#lists.isEmpty(topNavPages.?[pageType == 2])} ?
            '/' :
-           ('/' + ${#strings.replace(#strings.trim(topNavPages.?[pageType == 2][0].pageName), ' ', '-')} + '/') ) +
+           ('/' + ${#normalizer.resolvePageSlug(topNavPages.?[pageType == 2][0])} + '/') ) +
            'detail/'+
-           ${#normalizer.resolveSlugUrl(prod.slugUrl, prod.name)} +
-           '-'+${prod.id}"
+           ${#normalizer.resolveSlugUrl(prod.slugUrl, prod.name)}"
                                style="border: none">
                                 <div style="padding: 0 15px 0 0; border-radius: 12px;">
                                     <div class="image-box" style="border: 1px solid #E9E9E9;">
@@ -719,7 +716,7 @@
                     ${currentPathLang} +
                     (${ (#lists.isEmpty(topNavPages.?[pageType==3])) ?
                  '/' :
-                 ('/' + #strings.replace(#strings.trim(topNavPages.?[pageType==3][0].pageName), ' ', '-')) })">
+                 ('/' + #normalizer.resolvePageSlug(topNavPages.?[pageType==3][0])) })">
                         <span style="color: #5C779F;text-decoration: underline;"
                               th:text="${advanced['more']}">More</span>
                         <span class="p-icon-a-067  am-padding-left-sm" style="color: #5C779F"></span>
@@ -735,9 +732,8 @@
                         ${currentPathLang} +
                         (${#lists.isEmpty(topNavPages.?[pageType == 3])} ?
            '/' :
-           ('/' + ${#strings.replace(#strings.trim(topNavPages.?[pageType == 3][0].pageName), ' ', '-')} + '/') ) +
-           ${#normalizer.resolveSlugUrl(item.slugUrl, item.title)} + '-' +
-           ${item.id}">
+           ('/' + ${#normalizer.resolvePageSlug(topNavPages.?[pageType == 3][0])} + '/') ) +
+           ${#normalizer.resolveSlugUrl(item.slugUrl, item.title)}">
                             <div class="phone-bg-white" style="border-radius: 12px; border: 1px solid #E9E9E9;">
                                 <div class="am-g dd-hover4 phone-clear-padding" style="padding: 15px 0px;">
                                     <div style="am-cf">

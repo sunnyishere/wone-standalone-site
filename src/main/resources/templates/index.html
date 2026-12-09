@@ -161,10 +161,9 @@
                                        class="equal-height-card-link inline-a-link"
                                        th:href="${currentPathLang} + (${#lists.isEmpty(topNavPages.?[pageType == 2])} ?
            '/' :
-           ('/' + ${#strings.replace(#strings.trim(topNavPages.?[pageType == 2][0].pageName), ' ', '-')} + '/') ) +
+           ('/' + ${#normalizer.resolvePageSlug(topNavPages.?[pageType == 2][0])} + '/') ) +
             'detail/'+
-           ${#normalizer.resolveSlugUrl(prod.slugUrl, prod.name)} +
-           '-'+${prod.id}">
+           ${#normalizer.resolveSlugUrl(prod.slugUrl, prod.name)}">
                                         <div class="image-box">
                                             <img th:alt="${prod.i18nName}" th:data-echo="${prod.url}"
                                                  th:src="${prod.url}"  class="image-square">
@@ -197,7 +196,7 @@
                                ${currentPathLang} +
                                (${ (#lists.isEmpty(topNavPages.?[pageType==2])) ?
                  '/' :
-                 ('/' + #strings.replace(#strings.trim(topNavPages.?[pageType==2][0].pageName), ' ', '-')) })">
+                 ('/' + #normalizer.resolvePageSlug(topNavPages.?[pageType==2][0])) })">
                                 <button type="button" class="am-btn am-round"
                                         style="background-color: #FFFFFF;color: black;width: 300px;border: 1px solid var(--theme-wone);height: 40px;"
                                         th:text="${advanced['view.all']} + ' ' + ${advanced['products']}">
@@ -220,11 +219,9 @@
                                        th:href="${currentPathLang} +
                                 (${#lists.isEmpty(topNavPages.?[pageType == 2])} ?
         '/' :
-        ('/' + ${#strings.replace(#strings.trim(topNavPages.?[pageType == 2][0].pageName), ' ', '-')} + '/') ) +
+        ('/' + ${#normalizer.resolvePageSlug(topNavPages.?[pageType == 2][0])} + '/') ) +
           'detail/'+
-        ${#normalizer.resolveSlugUrl(product.slugUrl, product.name)} +
-        '-' +
-        ${product.id}">
+        ${#normalizer.resolveSlugUrl(product.slugUrl, product.name)}">
                                         <div class="image-box">
                                             <img th:data-echo="${product.url}" th:alt="${product.i18nName}"
                                                  src="/img/space.png" class="image-square">
@@ -251,10 +248,8 @@
                         </ul>
                         <div th:if="${not #lists.isEmpty(cateProd)}"
                              class="am-container am-text-center am-margin-bottom-xl am-margin-top">
-                            <!-- 临时调试：输出分类ID和名称 -->
                             <div class="view-all-btn am-btn am-round load-more-btn"
-                                 th:attr="data-cate-id=${category.cateId},
-                                     data-lang-url=${currentPathLang},
+                                 th:attr="data-lang-url=${currentPathLang},
                                      data-cate-name=${#normalizer.resolveCategorySlugUrl(category, category.cateName)}">
                                 <button type="button" class="am-btn am-round"
                                         style="background-color: #FFFFFF;color: black;width: 300px;border: 1px solid var(--theme-wone);height: 40px;"
@@ -413,7 +408,7 @@
                         th:if="${certificateLibraries != null and not #lists.isEmpty(certificateLibraries)}">
                         <li th:each="library : ${certificateLibraries}">
                             <a class="inline-a-link"
-                               th:href="${currentPathLang} + '/' + ${#lists.isEmpty(topNavPages.?[pageType == 4]) ? 'Documents' : #strings.replace(#strings.trim(topNavPages.?[pageType == 4][0].pageName), ' ', '-')} + '/detail/' + ${#normalizer.resolveSlugUrl(library.slugUrl, library.name)} + '-' + ${library.id}"
+                               th:href="${currentPathLang} + '/' + ${#lists.isEmpty(topNavPages.?[pageType == 4]) ? 'Documents' : #normalizer.resolvePageSlug(topNavPages.?[pageType == 4][0])} + '/detail/' + ${#normalizer.resolveSlugUrl(library.slugUrl, library.name)}"
                                th:title="${library.name}">
                                 <span class="home-certificate-list__icon">✓</span>
                                 <span class="dd-clamp-text-2" th:text="${library.name}"></span>
@@ -426,7 +421,7 @@
                      th:if="${certificateLibraries != null and not #lists.isEmpty(certificateLibraries)}">
                     <a class="inline-a-link home-certificate-card home-certificate-card--back"
                        th:if="${#lists.size(certificateLibraries) > 1}"
-                       th:href="${currentPathLang} + '/' + ${#lists.isEmpty(topNavPages.?[pageType == 4]) ? 'Documents' : #strings.replace(#strings.trim(topNavPages.?[pageType == 4][0].pageName), ' ', '-')} + '/detail/' + ${#normalizer.resolveSlugUrl(certificateLibraries[1].slugUrl, certificateLibraries[1].name)} + '-' + ${certificateLibraries[1].id}"
+                       th:href="${currentPathLang} + '/' + ${#lists.isEmpty(topNavPages.?[pageType == 4]) ? 'Documents' : #normalizer.resolvePageSlug(topNavPages.?[pageType == 4][0])} + '/detail/' + ${#normalizer.resolveSlugUrl(certificateLibraries[1].slugUrl, certificateLibraries[1].name)}"
                        th:title="${certificateLibraries[1].name}">
                         <img class="home-certificate-card__image"
                              th:if="${certificateLibraries[1].icon != null and certificateLibraries[1].icon != ''}"
@@ -438,7 +433,7 @@
                     </a>
 
                     <a class="inline-a-link home-certificate-card home-certificate-card--front"
-                       th:href="${currentPathLang} + '/' + ${#lists.isEmpty(topNavPages.?[pageType == 4]) ? 'Documents' : #strings.replace(#strings.trim(topNavPages.?[pageType == 4][0].pageName), ' ', '-')} + '/detail/' + ${#normalizer.resolveSlugUrl(certificateLibraries[0].slugUrl, certificateLibraries[0].name)} + '-' + ${certificateLibraries[0].id}"
+                       th:href="${currentPathLang} + '/' + ${#lists.isEmpty(topNavPages.?[pageType == 4]) ? 'Documents' : #normalizer.resolvePageSlug(topNavPages.?[pageType == 4][0])} + '/detail/' + ${#normalizer.resolveSlugUrl(certificateLibraries[0].slugUrl, certificateLibraries[0].name)}"
                        th:title="${certificateLibraries[0].name}">
                         <img class="home-certificate-card__image"
                              th:if="${certificateLibraries[0].icon != null and certificateLibraries[0].icon != ''}"
@@ -450,7 +445,7 @@
                     </a>
 
                     <a class="inline-a-link home-certificate-card home-certificate-card--cta"
-                       th:href="${currentPathLang} + '/' + ${#lists.isEmpty(topNavPages.?[pageType == 4]) ? 'Documents' : #strings.replace(#strings.trim(topNavPages.?[pageType == 4][0].pageName), ' ', '-')}"
+                       th:href="${currentPathLang} + '/' + ${#lists.isEmpty(topNavPages.?[pageType == 4]) ? 'Documents' : #normalizer.resolvePageSlug(topNavPages.?[pageType == 4][0])}"
                        th:title="${advanced['full'] + ' ' + advanced['documents']}">
                         <strong th:text="${advanced['full'] + ' ' + advanced['documents']}"></strong>
                         <span th:text="${advanced['view.all.certificates.and.type.test.documents']}"></span>
@@ -476,7 +471,7 @@
                         <a
                            th:href="${currentPathLang} + (${ (#lists.isEmpty(topNavPages.?[pageType==7])) ?
                  '/' :
-                 ('/' + #strings.replace(#strings.trim(topNavPages.?[pageType==7][0].pageName), ' ', '-')) })">
+                 ('/' + #normalizer.resolvePageSlug(topNavPages.?[pageType==7][0])) })">
                             <span style="color: #000000;text-decoration: underline;"
                                   th:text="${advanced['view.all']}"></span>
                             <span class="p-icon-a-067  am-padding-left-sm"></span>
@@ -494,9 +489,8 @@
                             ${currentPathLang} +
                             (${#lists.isEmpty(topNavPages.?[pageType == 7])} ?
            '/' :
-           ('/' + ${#strings.replace(#strings.trim(topNavPages.?[pageType == 7][0].pageName), ' ', '-')} + '/') ) +
-           ${#normalizer.resolveSlugUrl(success.slugUrl, (success.seoTitle != null and !#strings.isEmpty(success.seoTitle)) ? success.seoTitle : success.title)} + '-' +
-           ${success.id}">
+           ('/' + ${#normalizer.resolvePageSlug(topNavPages.?[pageType == 7][0])} + '/') ) +
+           ${#normalizer.resolveSlugUrl(success.slugUrl, (success.seoTitle != null and !#strings.isEmpty(success.seoTitle)) ? success.seoTitle : success.title)}">
                                 <div class="image-box2">
                                     <img th:data-echo="${success.iconUrl}" th:alt="${success.title}"
                                          src="https://oss.iee-business.com/landing/img/space.png" class="image-square">
@@ -546,7 +540,7 @@
                     <a
                        th:href="${currentPathLang} + (${ (#lists.isEmpty(topNavPages.?[pageType==3])) ?
                  '/' :
-                 ('/' + #strings.replace(#strings.trim(topNavPages.?[pageType==3][0].pageName), ' ', '-')) })">
+                 ('/' + #normalizer.resolvePageSlug(topNavPages.?[pageType==3][0])) })">
                         <span style="color: #000000;text-decoration: underline;"
                               th:text="${advanced['view.all']}"></span>
                         <span class="p-icon-a-067  am-padding-left-sm"></span>
@@ -578,9 +572,8 @@
                         ${currentPathLang} +
                         (${#lists.isEmpty(topNavPages.?[pageType == 3])} ?
            '/' :
-           ('/' + ${#strings.replace(#strings.trim(topNavPages.?[pageType == 3][0].pageName), ' ', '-')} + '/') ) +
-           ${#normalizer.resolveSlugUrl(article.slugUrl, article.title)} + '-' +
-           ${article.id}">
+           ('/' + ${#normalizer.resolvePageSlug(topNavPages.?[pageType == 3][0])} + '/') ) +
+           ${#normalizer.resolveSlugUrl(article.slugUrl, article.title)}">
                                         <span class="dd-clamp-text-1 am-text-bold" th:text="${article.i18nTitle}"></span>
                                         <div class="dd-clamp-text-2 am-padding-top-sm" style="color: #6C6C6C"
                                              th:text="${article.content}"></div>
@@ -591,7 +584,7 @@
                                                 <a class="device-aware-link"
                                                    th:href="${currentPathLang} + (${ (#lists.isEmpty(topNavPages.?[pageType==6])) ?
                                                  '/' :
-                                                 ('/' + #strings.replace(#strings.trim(topNavPages.?[pageType==6][0].pageName), ' ', '-')) })" style="border: none">
+                                                 ('/' + #normalizer.resolvePageSlug(topNavPages.?[pageType==6][0])) })" style="border: none">
                                                     <span th:text="${article.author}"></span>
                                                 </a>
                                             </div>
@@ -696,7 +689,7 @@
                 <a class="home-news-blog-view-all" role="link" data-news-blog-action="news"
                    th:href="${currentPathLang} +  (${ (#lists.isEmpty(topNavPages.?[pageType==5])) ?
                      '/' :
-                     ('/' + #strings.replace(#strings.trim(topNavPages.?[pageType==5][0].pageName), ' ', '-')) })">
+                     ('/' + #normalizer.resolvePageSlug(topNavPages.?[pageType==5][0])) })">
                     <span style="color: #000000;text-decoration: underline;"
                           th:text="${advanced['view.all']}"></span>
                     <span class="p-icon-a-067 am-padding-left-sm"></span>
@@ -704,7 +697,7 @@
                 <a class="home-news-blog-view-all" role="link" data-news-blog-action="blog" hidden
                    th:href="${currentPathLang} +  (${ (#lists.isEmpty(topNavPages.?[pageType==8])) ?
                      '/' :
-                     ('/' + #strings.replace(#strings.trim(topNavPages.?[pageType==8][0].pageName), ' ', '-')) })">
+                     ('/' + #normalizer.resolvePageSlug(topNavPages.?[pageType==8][0])) })">
                     <span style="color: #000000;text-decoration: underline;"
                           th:text="${advanced['view.all']}"></span>
                     <span class="p-icon-a-067 am-padding-left-sm"></span>
@@ -725,9 +718,8 @@
                         ${currentPathLang} +
                         (${#lists.isEmpty(topNavPages.?[pageType == 5])} ?
            '/' :
-           ('/' + ${#strings.replace(#strings.trim(topNavPages.?[pageType == 5][0].pageName), ' ', '-')} + '/') ) +
-           ${#normalizer.resolveSlugUrl(index.slugUrl, index.title)} + '-' +
-           ${index.id}">
+           ('/' + ${#normalizer.resolvePageSlug(topNavPages.?[pageType == 5][0])} + '/') ) +
+           ${#normalizer.resolveSlugUrl(index.slugUrl, index.title)}">
                             <div class="image-box3">
                                 <img th:data-echo="${index.iconUrl}" th:alt="${index.title}" src="https://oss.iee-business.com/landing/img/space.png"
                                       alt="" class="image-square">
@@ -777,9 +769,8 @@
                         ${currentPathLang} +
                         (${#lists.isEmpty(topNavPages.?[pageType == 8])} ?
            '/' :
-           ('/' + ${#strings.replace(#strings.trim(topNavPages.?[pageType == 8][0].pageName), ' ', '-')} + '/') ) +
-           ${#normalizer.resolveSlugUrl(index.slugUrl, index.title)} + '-' +
-           ${index.id}">
+           ('/' + ${#normalizer.resolvePageSlug(topNavPages.?[pageType == 8][0])} + '/') ) +
+           ${#normalizer.resolveSlugUrl(index.slugUrl, index.title)}">
                         <div class="image-box3">
                             <img th:data-echo="${index.iconUrl}" th:alt="${index.title}"
                                  src="https://oss.iee-business.com/landing/img/space.png"
@@ -849,7 +840,7 @@
     </section>
 
     <input type="hidden" id="topNavPageName"
-           th:value="${#lists.isEmpty(topNavPages.?[pageType == 2]) ? '' : #strings.replace(#strings.trim(topNavPages.?[pageType == 2][0].pageName), ' ', '-')}">
+           th:value="${#lists.isEmpty(topNavPages.?[pageType == 2]) ? '' : #normalizer.resolvePageSlug(topNavPages.?[pageType == 2][0])}">
 </div>
 
 

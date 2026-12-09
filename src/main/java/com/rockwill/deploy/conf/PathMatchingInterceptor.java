@@ -51,8 +51,13 @@ public class PathMatchingInterceptor implements HandlerInterceptor {
                 .build()
                 .getQueryParams().get("name");
         if (menuName != null && !menuName.isEmpty() && !menuName.get(0).startsWith("search")) {
-            boolean isNormalMenu = SiteMenuUtils.getMenuPages(host).stream().map(SitePage::getPageName).collect(Collectors.toList()).contains(menuName.get(0));
-            if (!isNormalMenu && !menuName.get(0).startsWith("home")) {
+            // 菜单网址段以 slug_url 为准（可与显示名 pageName 不一致）；大小写不敏感
+            String requestMenu = menuName.get(0).trim();
+            boolean isNormalMenu = SiteMenuUtils.getMenuPages(host).stream()
+                    .map(SitePage::resolvePathSlug)
+                    .filter(slug -> slug != null && !slug.isEmpty())
+                    .anyMatch(slug -> slug.equalsIgnoreCase(requestMenu));
+            if (!isNormalMenu && !requestMenu.equalsIgnoreCase("home")) {
                 log.error("illegal request:{}", path);
                 response.sendRedirect("/");
                 return false;

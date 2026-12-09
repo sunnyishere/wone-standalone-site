@@ -123,7 +123,7 @@
             <li><a th:href="${currentPathLang!=''? currentPathLang:'/'} " th:text="${advanced['home.button']}" th:title="${advanced['home.button']}"></a></li>
             <li><a th:href="${currentPathLang} + '/' + ${pageName}" th:text="${i18nName ?: 'Documents'}" th:title="${i18nName ?: 'Documents'}"></a></li>
             <li class="am-active" th:if="${library.eName != null and library.eName != ''}">
-                <a th:href="${currentPathLang} + '/' + ${pageName} + '/' + ${#normalizer.resolveSlugUrl(library.faAssoc.slugUrl, library.faAssoc.name)} + '-' + ${library.fid}"
+                <a th:href="${currentPathLang} + '/' + ${pageName} + '/' + ${#normalizer.resolveSlugUrl(library.faAssoc.slugUrl, library.faAssoc.name)}"
                    th:text="${library.eName}" th:title="${library.eName}"></a>
             </li>
         </ol>
@@ -219,7 +219,7 @@
                 <h2 class="library-detail-heading" th:text="${(advanced['related'] ?: 'Related') + ' ' + (advanced['documents'] ?: 'Documents')}">Related Documents</h2>
                 <div class="library-related-list">
                     <a class="library-related-item" th:each="item : ${relatedLibraries}"
-                       th:href="${currentPathLang} + '/' + ${#strings.replace(#strings.trim(pageName), ' ', '-')} + '/detail/' + ${#normalizer.resolveSlugUrl(item.slugUrl, item.name)} + '-' + ${item.id}"
+                       th:href="${currentPathLang} + '/' + ${pageName} + '/detail/' + ${#normalizer.resolveSlugUrl(item.slugUrl, item.name)}"
                        th:title="${item.name}">
                         <img class="library-related-image" th:src="${item.icon != null and item.icon != '' ? item.icon : '/images/case-bg.jpg'}" th:alt="${item.name}">
                         <span>

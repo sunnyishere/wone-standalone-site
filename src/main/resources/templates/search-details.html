@@ -88,8 +88,7 @@
                             th:each="index : ${pageData.rows}">
                             <a class="equal-height-card-link" th:title="${index.name}" aria-hidden="false" th:aria-label="${index.name}"
                                th:href="${currentPathLang} + ${index.detailUrlPrefix} +
-                   ${#normalizer.resolveSlugUrl(index.slugUrl, index.enName)} +
-                   '-'+${index.id}">
+                   ${#normalizer.resolveSlugUrl(index.slugUrl, index.enName)}">
                                 <div class="equal-height-card" style="background-color: #F9F9F9; padding: 15px; border-radius: 12px;">
                                     <div class="image-box">
                                         <img th:src="${index.url}" th:alt="${index.name}" class="image-square">

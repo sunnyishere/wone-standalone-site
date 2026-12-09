@@ -99,7 +99,7 @@
                     <span th:title="${article.author}" aria-hidden="false" th:aria-label="${article.author}" class="am-icon-user am-padding-right-xs" style="color:#5C779F;"></span>
                     <a th:title="${article.author}" th:href="${currentPathLang} + (${#lists.isEmpty(topNavPages.?[pageType == 6])} ?
                                    '/' :
-                                   ('/' + ${#strings.replace(#strings.trim(topNavPages.?[pageType == 6][0].pageName), ' ', '-')}))" aria-hidden="false" th:aria-label="${article.author}" style="color:#5C779F;" th:text="${article.author}"></a>
+                                   ('/' + ${#normalizer.resolvePageSlug(topNavPages.?[pageType == 6][0])}))" aria-hidden="false" th:aria-label="${article.author}" style="color:#5C779F;" th:text="${article.author}"></a>
                     <span th:title="${article.title}"  aria-hidden="false" th:aria-label="${article.title}"  class="am-padding-left" style="color:#999999;"
                        th:text="${#dates.format(article.created, 'MM/dd/yyyy')}"></span>
                 </div>
@@ -164,9 +164,8 @@
                         ${currentPathLang} +
                         (${#lists.isEmpty(topNavPages.?[pageType == 3])} ?
            '/' :
-           ('/' + ${#strings.replace(#strings.trim(topNavPages.?[pageType == 3][0].pageName), ' ', '-')} + '/') ) +
-           ${#normalizer.resolveSlugUrl(scate.slugUrl, scate.title)} + '-' +
-           ${scate.id}">
+           ('/' + ${#normalizer.resolvePageSlug(topNavPages.?[pageType == 3][0])} + '/') ) +
+           ${#normalizer.resolveSlugUrl(scate.slugUrl, scate.title)}">
                                             <div class="dd-clamp-text-1 am-text-bold" th:text="${scate.i18nTitle}">
                                                 Resistance and
                                                 Leakage

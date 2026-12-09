@@ -1,5 +1,7 @@
 <!doctype html>
-<html class="no-js" th:lang="${currentLang != null ? currentLang:'en' }" th:with="templateType='product-list'">
+<html class="no-js" th:lang="${currentLang != null ? currentLang:'en' }"
+      th:with="templateType='product-list',
+      langSwitchPath=${(category != null ? '/' + #normalizer.resolveCategorySlugUrl(category, category.name) : '') + ((pageData?.pageNum != null and pageData.pageNum > 1) ? '-' + pageData.pageNum : '')}">
 
 <head>
     <meta charset="utf-8">
@@ -9,7 +11,7 @@
     <meta name="keywords" th:content="${pageKeyword} ?: ''">
     <th:block th:with="pn=${pageData?.pageNum ?: 1},
     base = ${websitePath + (currentLang !=  null && currentLang != 'en' ? currentLang + '/' : '') + pageName},
-    slug = ${category != null ? #normalizer.resolveCategorySlugUrl(category, category.name) + '-' + category.id : ''},
+    slug = ${category != null ? #normalizer.resolveCategorySlugUrl(category, category.name) : ''},
     canonical = ${base + (slug != '' ? '/' + slug : '')},
     canonicalUrl = ${pn > 1 ? canonical + '-' + pn : canonical}
     ">
@@ -81,9 +83,8 @@
                 ${currentPathLang} +
                 (${#lists.isEmpty(topNavPages.?[pageType == 2])} ?
                    '/' :
-                   ('/' + ${#strings.replace(#strings.trim(topNavPages.?[pageType == 2][0].pageName), ' ', '-')} + '/') ) +
-                   ${#normalizer.resolveCategorySlugUrl(item, item['name'])} + '-' +
-                   ${item.id}"
+                   ('/' + ${#normalizer.resolvePageSlug(topNavPages.?[pageType == 2][0])} + '/') ) +
+                   ${#normalizer.resolveCategorySlugUrl(item, item['name'])}"
                    th:text="${item.i18nName}">
                 </a>
             </li>
@@ -92,9 +93,8 @@
                 ${currentPathLang} +
                 (${#lists.isEmpty(topNavPages.?[pageType == 2])} ?
                    '/' :
-                   ('/' + ${#strings.replace(#strings.trim(topNavPages.?[pageType == 2][0].pageName), ' ', '-')} + '/') ) +
-                   ${#normalizer.resolveCategorySlugUrl(category, category.name)} + '-' +
-                   ${category.id}"
+                   ('/' + ${#normalizer.resolvePageSlug(topNavPages.?[pageType == 2][0])} + '/') ) +
+                   ${#normalizer.resolveCategorySlugUrl(category, category.name)}"
                    th:text="${category.i18nName}"></a>
             </li>
         </ol>
@@ -122,7 +122,7 @@
 
                     <div class="product-category-heading">
                         <a th:title="${cate.i18nName}" th:aria-label="${cate.i18nName}" class="am-text-bold"
-                           th:href="${currentPathLang + '/' + pageName + '/' + #normalizer.resolveCategorySlugUrl(cate, cate['name']) + '-' + cate.id}">
+                           th:href="${currentPathLang + '/' + pageName + '/' + #normalizer.resolveCategorySlugUrl(cate, cate['name'])}">
                             <span class="inline-header"><span th:text="${cate.i18nName}"></span></span>
                         </a>
                         <button type="button" class="product-category-toggle"
@@ -147,10 +147,9 @@
                                ${#lists.isEmpty(topNavPages.?[pageType == 2]) ?
            '/' :
            '/' +
-           #strings.replace(#strings.trim(topNavPages.?[pageType == 2][0].pageName), ' ', '-') +
+           #normalizer.resolvePageSlug(topNavPages.?[pageType == 2][0]) +
            '/' +
-           #normalizer.resolveCategorySlugUrl(subCategory, subCategory['name']) +
-           '-' + subCategory.id}">
+           #normalizer.resolveCategorySlugUrl(subCategory, subCategory['name'])}">
                                 <span th:text="${subCategory.i18nName}"></span>
                             </a>
                         </li>
@@ -185,7 +184,7 @@
             <div style="background:#FFFFFF;" class="product-list-no-pagination">
                 <div class="am-container phone-container-all phone-clear-padding am-margin-bottom" >
                     <ul class="product-list-grid am-avg-sm-2 am-avg-md-3 am-avg-lg-4 am-thumbnails am-padding-sm phone-clear-padding phone-clear-margin"
-                        style="margin: 0 0;" data-scroll-list th:attr="data-page=${pageData.pageNum},data-next-url=${pageData.totalPages != null and pageData.pageNum < pageData.totalPages ? currentPathLang + '/' + pageName + (category != null ? '/' + #normalizer.resolveCategorySlugUrl(category, category.name) + '-' + category.id : '') + '-' + (pageData.pageNum + 1) : ''}">
+                        style="margin: 0 0;" data-scroll-list th:attr="data-page=${pageData.pageNum},data-next-url=${pageData.totalPages != null and pageData.pageNum < pageData.totalPages ? currentPathLang + '/' + pageName + (category != null ? '/' + #normalizer.resolveCategorySlugUrl(category, category.name) : '') + '-' + (pageData.pageNum + 1) : ''}">
                         <li class="dd-hover4 am-margin-top"
                             th:each="index : ${pageData.rows}">
                             <a th:title="${index.pName}" aria-hidden="false" th:aria-label="${index.pName}"
@@ -193,10 +192,9 @@
                            ${currentPathLang} +
                            (${#lists.isEmpty(topNavPages.?[pageType == 2])} ?
            '/' :
-           ('/' + ${#strings.replace(#strings.trim(topNavPages.?[pageType == 2][0].pageName), ' ', '-')} + '/') ) +
+           ('/' + ${#normalizer.resolvePageSlug(topNavPages.?[pageType == 2][0])} + '/') ) +
            'detail/'+
-           ${#normalizer.resolveSlugUrl(index.slugUrl, index.pName)} +
-           '-'+${index.pid}">
+           ${#normalizer.resolveSlugUrl(index.slugUrl, index.pName)}">
                                 <div class="product-card">
                                     <div class="image-box">
                                         <img th:alt="${index.pName}" th:src="${index.url}" alt="" class="image-square">
@@ -214,7 +212,7 @@
                         </li>
                     </ul>
                 </div>
-                <th:block th:replace="list-infinite-scroll :: controls(totalPages=${pageData.totalPages}, currentPage=${pageData.pageNum}, listPath=${currentPathLang + '/' + pageName + (category != null ? '/' + #normalizer.resolveCategorySlugUrl(category, category.name) + '-' + category.id : '')})"></th:block>
+                <th:block th:replace="list-infinite-scroll :: controls(totalPages=${pageData.totalPages}, currentPage=${pageData.pageNum}, listPath=${currentPathLang + '/' + pageName + (category != null ? '/' + #normalizer.resolveCategorySlugUrl(category, category.name) : '')})"></th:block>
             </div>
             <div class="am-margin-top am-margin-bottom" th:if="${pageFaqList != null and !#lists.isEmpty(pageFaqList)}">
                 <div style="background:#FFFFFF;padding: 0 1.6rem">
