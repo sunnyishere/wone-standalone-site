@@ -1,0 +1,42 @@
+<section class="home-contact-panel" th:fragment="contactPanel(contact, pageHeading)"
+         th:if="${pageHeading != null or (contact != null and
+            ((contact.email != null and contact.email != '') or
+             (contact.title != null and contact.title != '') or
+             (contact.description != null and contact.description != '') or
+             (contact.phoneWhatsapp != null and contact.phoneWhatsapp != '') or
+             (contact.globalSupport != null and contact.globalSupport != '')))}">
+    <div class="home-contact-layout">
+        <div class="home-contact-copy">
+            <h1 class="home-contact-title" th:if="${pageHeading != null and hasPageBanner != true}"
+                th:text="${!#strings.isEmpty(contact?.title) ? contact.title : pageHeading}"></h1>
+            <h2 class="home-contact-title"
+                th:if="${(pageHeading == null or hasPageBanner == true) and contact != null and contact.title != null and contact.title != ''}"
+                th:text="${contact.title}"></h2>
+            <p class="home-contact-description"
+               th:if="${contact != null and contact.description != null and contact.description != ''}"
+               th:text="${contact.description}"></p>
+            <ul class="home-contact-list">
+                <li th:if="${contact != null and contact.email != null and contact.email != ''}">
+                    <span class="home-contact-icon"><i class="am-icon-envelope-o"></i></span>
+                    <strong th:text="${advanced['email']}"></strong>
+                    <span class="home-contact-value"><a th:href="|mailto:${#strings.trim(contact.email)}?subject=Inquiry&body=Please describe in detail your needs and the products you are inquiring about.|"
+                             th:text="${contact.email}"></a></span>
+                </li>
+                <li th:if="${contact != null and contact.phoneWhatsapp != null and contact.phoneWhatsapp != ''}">
+                    <span class="home-contact-icon"><i class="am-icon-phone"></i></span>
+                    <strong th:text="${advanced['phone'] + ' / WhatsApp'}"></strong>
+                    <span class="home-contact-value"><a th:href="${'https://wa.me/' + contact.phoneWhatsapp.replaceAll('[^0-9]', '')}"
+                             target="_blank" rel="noopener noreferrer" th:text="${contact.phoneWhatsapp}"></a></span>
+                </li>
+                <li th:if="${contact != null and contact.globalSupport != null and contact.globalSupport != ''}">
+                    <span class="home-contact-icon"><i class="am-icon-globe"></i></span>
+                    <strong th:text="${advanced['global.support']}"></strong>
+                    <span class="home-contact-value" th:text="${contact.globalSupport}"></span>
+                </li>
+            </ul>
+        </div>
+        <div class="home-contact-rfq">
+            <th:block th:replace="home-inquiry :: homeInquiry"></th:block>
+        </div>
+    </div>
+</section>

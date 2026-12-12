@@ -5,11 +5,15 @@ import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import com.rockwill.deploy.conf.BrandConfig;
 import com.rockwill.deploy.service.CloudflarePurgeService;
+import com.rockwill.deploy.service.StaticPageRefreshService;
 import com.rockwill.deploy.service.StaticPageService;
 import com.rockwill.deploy.utils.SiteMenuUtils;
+import com.rockwill.deploy.utils.SyncRequestRateLimiter;
 import com.rockwill.deploy.vo.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
@@ -17,6 +21,8 @@ import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 import java.io.File;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -28,6 +34,9 @@ import java.util.stream.Collectors;
 @RequestMapping("/api/staticize")
 public class StaticizeTriggerController {
 
+    private static final Pattern DOCUMENT_CATEGORY_DIRECTORY = Pattern.compile(".+?-(\\d+)(?:-\\d+)?");
+    private final SyncRequestRateLimiter syncRequestRateLimiter = new SyncRequestRateLimiter();
+
     @Autowired
     StaticPageService staticPageService;
 
@@ -36,6 +45,9 @@ public class StaticizeTriggerController {
 
     @Autowired
     CloudflarePurgeService cloudflarePurgeService;
+
+    @Autowired
+    StaticPageRefreshService staticPageRefreshService;
 
 
     /**
@@ -75,21 +87,40 @@ public class StaticizeTriggerController {
 
     /**
      * 处理独立站同步事件。
-     * 根据同步实体类型定位对应静态目录，删除受影响页面，并将对应 URL 加入 Cloudflare purge 队列。
+     * 栏目新增或更新提交后台重建，其他事件按各自的静态化规则处理。
      */
     @PostMapping("/sync")
     public ResponseEntity<String> triggerSync(@ModelAttribute SecurityReq request,
                                               @RequestAttribute(name = "parsedData", required = false) JSONObject parsedData) {
         if (parsedData != null) {
-            log.info("trigger sync: {}", parsedData);
             StandaloneSyncEvent standaloneSyncEvent = JSON.parseObject(parsedData.toString(), StandaloneSyncEvent.class);
             if (standaloneSyncEvent.getAction() == StandaloneSyncAction.DELETE) {
                 log.warn("ignore delete event: {}", standaloneSyncEvent);
                 return ResponseEntity.ok("Static page generated accepted");
             }
+            boolean contactPage = standaloneSyncEvent.getEntityType() == StandaloneSyncEntityType.PAGE
+                    && Long.valueOf(SitePage.SitePageType.CONTACT).equals(standaloneSyncEvent.getEntityId());
+            boolean singleLanguageRefresh = !contactPage && StaticPageRefreshService.supports(standaloneSyncEvent);
+            String language = singleLanguageRefresh
+                    ? StaticPageRefreshService.normalizeLanguage(standaloneSyncEvent.getLang()) : null;
+            long retryAfter = syncRequestRateLimiter.acquire(standaloneSyncEvent, language);
+            if (retryAfter > 0) {
+                return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                        .header(HttpHeaders.RETRY_AFTER, Long.toString(retryAfter))
+                        .body("Sync rate limit reached for this entity");
+            }
+            log.info("trigger sync: {}", parsedData);
             if (standaloneSyncEvent.getEntityType() == StandaloneSyncEntityType.SITE) {
                 staticPageService.triggerGenPages(standaloneSyncEvent.getDeployDomain(), Collections.emptyMap());
                 return ResponseEntity.ok("Full site generation accepted");
+            }
+            if (contactPage) {
+                staticPageService.refreshContactPage(standaloneSyncEvent.getDeployDomain());
+                return ResponseEntity.ok("Contact page refresh accepted");
+            }
+            if (singleLanguageRefresh) {
+                staticPageRefreshService.refresh(standaloneSyncEvent);
+                return ResponseEntity.ok("success");
             }
             SyncContext syncContext = buildSyncContext(standaloneSyncEvent);
             if (syncContext == null) {
@@ -140,15 +171,16 @@ public class StaticizeTriggerController {
 
     /**
      * 收集站点首页文件。
-     * 同步事件发生后，首页通常会引用最新内容，因此需要删除 index.html 并触发缓存清理；
-     * 默认语言删除后立即重新生成，语种目录下删除 {语种}/index.html 后同样立即重新生成。
+     * 首页引用栏目内容，刷新时保留现有文件并覆盖写入，同时清理首页缓存。
      */
     private void collectHomePage(SyncContext syncContext,
                                  StandaloneSyncEvent standaloneSyncEvent,
                                  Set<String> urlSet) {
-        File homePage = new File(syncContext.rootPath, "index.html");
+        if (standaloneSyncEvent.getEntityType() == StandaloneSyncEntityType.DOCUMENT_CATEGORY) {
+            return;
+        }
         String homeUrlPath = syncContext.urlPrefix.isEmpty() ? "/" : syncContext.urlPrefix;
-        deleteAndRecord(homePage, standaloneSyncEvent.getDeployDomain(), homeUrlPath, urlSet);
+        recordUrl(standaloneSyncEvent.getDeployDomain(), homeUrlPath, urlSet);
         if (syncContext.urlPrefix.isEmpty()) {
             staticPageService.generateIndexPage(standaloneSyncEvent.getDeployDomain());
         } else {
@@ -164,7 +196,8 @@ public class StaticizeTriggerController {
     private void collectPaginationPages(SyncContext syncContext,
                                         StandaloneSyncEvent standaloneSyncEvent,
                                         Set<String> urlSet) {
-        if (!syncContext.rootPath.exists()) {
+        if (standaloneSyncEvent.getEntityType() == StandaloneSyncEntityType.DOCUMENT_CATEGORY
+                || !syncContext.rootPath.exists()) {
             return;
         }
         File[] paginationDirs = syncContext.rootPath.listFiles(pathname -> pathname.isDirectory()
@@ -189,8 +222,21 @@ public class StaticizeTriggerController {
         if (files == null) {
             return;
         }
+        boolean documentCategory = standaloneSyncEvent.getEntityType() == StandaloneSyncEntityType.DOCUMENT_CATEGORY;
         for (File file : files) {
+            if (documentCategory) {
+                Matcher matcher = DOCUMENT_CATEGORY_DIRECTORY.matcher(file.getName());
+                if (file.isDirectory() && matcher.matches()
+                        && matcher.group(1).equals(String.valueOf(standaloneSyncEvent.getEntityId()))) {
+                    deleteAndRecord(file, standaloneSyncEvent.getDeployDomain(),
+                            syncContext.urlPrefix + "/" + syncContext.pageName + "/" + file.getName(), urlSet);
+                }
+                continue;
+            }
             if (isIndexFile(file)) {
+                if (new File(syncContext.rootPath, "index.html").equals(file)) {
+                    continue;
+                }
                 deleteAndRecord(file, standaloneSyncEvent.getDeployDomain(),
                         syncContext.urlPrefix + "/" + syncContext.pageName, urlSet);
                 continue;
@@ -306,11 +352,15 @@ public class StaticizeTriggerController {
     private void deleteAndRecord(File file, String domain, String path, Set<String> urlSet) {
         if (file.exists()) {
             FileUtil.del(file);
-            String normalizedDomain = domain.startsWith("http://") || domain.startsWith("https://")
-                    ? domain
-                    : "https://" + domain;
-            urlSet.add(normalizedDomain + path);
+            recordUrl(domain, path, urlSet);
         }
+    }
+
+    private void recordUrl(String domain, String path, Set<String> urlSet) {
+        String normalizedDomain = domain.startsWith("http://") || domain.startsWith("https://")
+                ? domain
+                : "https://" + domain;
+        urlSet.add(normalizedDomain + path);
     }
 
     /**

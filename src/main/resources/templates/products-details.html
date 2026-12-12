@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
-    <title th:text="${prod.name} + '-' + ${prodBrand.eName}"></title>
+    <title th:text="${prod.name}"></title>
     <meta name="keywords" th:content="${tdkKeywords != null ? #strings.listJoin(tdkKeywords, ',') : ''}"/>
     <meta name="description" th:content="${prod.description} ?: ''"/>
 
@@ -15,7 +15,7 @@
     <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
     <meta name="bingbot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
 
-    <meta property="og:title" th:content="${prod.name} + '-' + ${prodBrand.eName}"/>
+    <meta property="og:title" th:content="${prod.name}"/>
     <meta property="og:description" th:content="${prod.description}"/>
     <meta property="og:url" th:content="${websiteUrl}"/>
     <link th:if="${not #lists.isEmpty(langList) and langList.size() > 1}" rel="alternate" hreflang="x-default" th:href="${websitePath  + pageName + suffix}"/>
@@ -27,7 +27,7 @@
     <meta property="og:locale" th:content="${currentLang}"/>
     <meta property="og:site_name" th:content="${prodBrand.eName ?: 'DefaultBrand'}"/>
 
-    <meta name="twitter:title" th:content="${prod.name} + '-' + ${prodBrand.eName}"/>
+    <meta name="twitter:title" th:content="${prod.name}"/>
     <meta name="twitter:description" th:content="${prod.description}"/>
     <meta name="twitter:site" th:content="'@'+${prodBrand.eName ?: 'DefaultBrand'}"/>
     <meta name="twitter:card" content="summary_large_image"/>
@@ -161,6 +161,7 @@
                                onclick="scrollToTarget(event)"><span class="inline-header"
                                                                      th:text="${advanced['description']}"></span></a>
                             <a class="am-margin-right-lg" data-offset="240" href="#target4"
+                               th:if="${!#lists.isEmpty(documentCards) or !#lists.isEmpty(faLibraryList)}"
                                onclick="scrollToTarget(event)"><span class="inline-header"
                                                                      th:text="${advanced['documentation.library']}"></span>
                             </a>
@@ -232,7 +233,10 @@
             </div>
 
             <!-- 文档资源库 -->
-            <div th:if="${faLibraryList != null and #lists.size(faLibraryList) > 0}"
+            <th:block th:if="${!#lists.isEmpty(documentCards)}">
+                <th:block th:replace="~{section-document-cards :: documentCards(${documentCards}, ${(advanced['documentation.library'] ?: 'Documentation Library') + ' ' + (prod.shortKeywords ?: '')}, ${documentCardsPagePath}, 'target4')}"></th:block>
+            </th:block>
+            <div th:if="${#lists.isEmpty(documentCards) and !#lists.isEmpty(faLibraryList)}"
                  th:with="documentsPageName=${#lists.isEmpty(topNavPages.?[pageType == 4]) ? '' : #normalizer.resolvePageSlug(topNavPages.?[pageType == 4][0])}">
                 <div id="target4" class="am-g">
                     <div class="am-u-sm-8 am-text-bold prod-h2-bg dd-clamp-text-1 am-text-lg" style="padding: 0 4px;">
@@ -241,6 +245,7 @@
                     <div class="am-u-sm-4 am-text-right" style="padding: 0 4px;">
                         <a th:title="${advanced['more']}"
                            th:aria-label="${advanced['more']}"
+                           target="_blank" rel="noopener"
                            th:href="${currentPathLang} + (${#strings.isEmpty(documentsPageName) ? '/' : '/' + documentsPageName})"
                            style="border: none;">
                             <span style="color: #5C779F;text-decoration: underline;"
@@ -313,6 +318,7 @@
                                                    th:title="${item.faAssoc?.name ?: 'Document'}"
                                                    th:href="${item.fileDatalis.url}"
                                                    th:download="${item.fileDatalis.name}"
+                                                   target="_blank" rel="noopener"
                                                    style="border: none">
                                                     <div class="am-text-center"
                                                          style="display: flex;justify-content: right;">
@@ -369,6 +375,7 @@
                                            th:title="${item.faAssoc?.name ?: 'Document'}"
                                            th:href="${item.fileDatalis.url}"
                                            th:download="${item.fileDatalis.name}"
+                                           target="_blank" rel="noopener"
                                            style="border: none">
                                             <div class="am-text-center"
                                                  style="margin-bottom: 10px;border: 1px solid var(--theme-wone);background-color: #FFFFFF;border-radius: 100px;padding: 4px 8px;color: var(--theme-wone);width: 120px;">
@@ -422,12 +429,17 @@
                             <!-- 修复：将 th:if 合并到 li 上 -->
                             <li class="dd-hover4"
                                 th:each="item : ${prCercateList}"
-                                th:if="${item.url != null}">
+                                th:if="${item.url != null}"
+                                th:with="certificateUrl=${#strings.trim(item.url)}">
                                 <div style="background-color: #FFFFFF;padding: 10px 0;">
-                                    <div class="phone-bottom" style="width: 165px;height: 234px;">
-                                        <img th:src="${item.url}" th:alt="${item.name}" class="am-img-responsive"
-                                             style="object-fit: cover;width: 165px;height: 234px;border-radius: 0;border: 1px solid #E9E9E9;">
-                                    </div>
+                                    <a th:href="${#strings.startsWith(certificateUrl, 'https://') or #strings.startsWith(certificateUrl, 'http://') or #strings.startsWith(certificateUrl, '/') ? certificateUrl : null}"
+                                       th:aria-label="${item.name ?: (advanced['certifications'] ?: 'Certification')}"
+                                       target="_blank" rel="noopener" style="display: block; width: 165px; border: none;">
+                                        <div class="phone-bottom" style="width: 165px;height: 234px;">
+                                            <img th:src="${item.url}" th:alt="${item.name}" class="am-img-responsive"
+                                                 style="object-fit: cover;width: 165px;height: 234px;border-radius: 0;border: 1px solid #E9E9E9;">
+                                        </div>
+                                    </a>
                                 </div>
                             </li>
                         </ul>
@@ -517,6 +529,7 @@
                                            th:title="${fileName}"
                                            th:href="${url}"
                                            th:download="${fileName}"
+                                           target="_blank" rel="noopener"
                                            style="border: none; text-decoration: none;">
                                             <div class="am-text-center"
                                                  style="border-bottom: 1px solid #E6E6E6; display: flex; align-items: center; padding: 10px 0;">
@@ -653,13 +666,13 @@
 
             <!-- Related Products -->
             <div th:if="${prodOther != null and #lists.size(prodOther) > 0}" class="am-g am-margin-top-xl">
-                <div class="am-u-sm-8 am-text-bold am-text-lg am-margin-bottom-lg" style="padding: 0 4px;"
-                     th:text="${advanced['related.products']}">
+                <h2 class="am-u-sm-8 am-text-bold am-text-lg am-margin-bottom-lg" style="margin-top: 0; padding: 0 4px;"
+                    th:text="${advanced['related.products']}">
                     Related Products
-                </div>
+                </h2>
                 <div class="am-u-sm-4 am-margin-bottom-lg am-text-right" style="padding: 0 4px;">
                     <div th:with="pageName=${#normalizer.resolvePageSlug(topNavPages.?[pageType == 2][0])}">
-                        <a title="More" aria-hidden="false" aria-label="More"
+                        <a title="More" aria-hidden="false" aria-label="More" target="_blank" rel="noopener"
                            th:href="
                            ${currentPathLang} +
                         (${ (#lists.isEmpty(topNavPages.?[pageType==2])) ?
@@ -683,6 +696,7 @@
                             <a aria-hidden="false"
                                th:aria-label="${prod.i18nName}"
                                th:title="${prod.i18nName}"
+                               target="_blank" rel="noopener"
                                th:href="
                                ${currentPathLang} +
                                (${#lists.isEmpty(topNavPages.?[pageType == 2])} ?
@@ -711,7 +725,8 @@
 
                 </div>
                 <div class="am-u-sm-4 am-margin-bottom-lg am-text-right" style="padding: 0 4px;">
-                    <a th:title="${advanced['more']}" aria-hidden="false" :aria-label="${advanced['more']}"
+                    <a th:title="${advanced['more']}" aria-hidden="false" th:aria-label="${advanced['more']}"
+                       target="_blank" rel="noopener"
                        th:href="
                     ${currentPathLang} +
                     (${ (#lists.isEmpty(topNavPages.?[pageType==3])) ?
@@ -728,7 +743,7 @@
                 <ul class="am-avg-sm-1 am-avg-md-1 am-avg-lg-3 am-thumbnails phone-clear-padding">
                     <li class="" style="padding: 0 8px 20px 8px !important;"
                         th:each="item : ${knowList}">
-                        <a th:href="
+                        <a target="_blank" rel="noopener" th:href="
                         ${currentPathLang} +
                         (${#lists.isEmpty(topNavPages.?[pageType == 3])} ?
            '/' :
@@ -752,6 +767,7 @@
                                                     <span class="am-icon-user"></span>
                                                     <a class="device-aware-link" aria-hidden="false"
                                                        th:aria-label="${item.author}" th:title="${item.author}"
+                                                       target="_blank" rel="noopener"
                                                        th:href="${brandUrl}" style="border: none">
                                                         <span th:text="${item.author}"></span>
                                                     </a>
@@ -942,7 +958,7 @@
             const card = event.target.closest ? event.target.closest('.product-library-card') : null;
             const detailUrl = card && card.getAttribute('data-detail-url');
             if (detailUrl) {
-                window.location.href = detailUrl;
+                window.open(detailUrl, '_blank', 'noopener');
             }
         });
 
@@ -958,7 +974,7 @@
             const detailUrl = card && card.getAttribute('data-detail-url');
             if (detailUrl) {
                 event.preventDefault();
-                window.location.href = detailUrl;
+                window.open(detailUrl, '_blank', 'noopener');
             }
         });
 

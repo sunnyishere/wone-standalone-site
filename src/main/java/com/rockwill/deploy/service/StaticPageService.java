@@ -46,6 +46,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * 静态页面生成服务
@@ -65,6 +66,8 @@ public class StaticPageService {
     ApplicationContext applicationContext;
     @Autowired
     SiteSitemapUtils siteSitemapUtils;
+    @Autowired
+    CloudflarePurgeService cloudflarePurgeService;
 
     @Autowired
     @Qualifier("jobRestTemplate")
@@ -186,6 +189,80 @@ public class StaticPageService {
     }
 
     /**
+     * 更新 Contact 及各语种导航，并清理停用或改名后残留的静态页。
+     */
+    @Async("rockwillTaskExecutor")
+    public void refreshContactPage(String domain) {
+        if (!StringUtils.hasText(domain)) {
+            return;
+        }
+        Set<String> oldNames = contactPageNames(SiteMenuUtils.getMenuPages(domain));
+        oldNames.add("Contact");
+        oldNames.add("contact");
+        Set<String> languages = new LinkedHashSet<>(SiteMenuUtils.getLangList(domain));
+        List<SitePage> menuPages = knowledgeService.getSiteMenu(domain);
+        if (menuPages.isEmpty()) {
+            return;
+        }
+
+        Set<String> activeNames = contactPageNames(menuPages);
+        oldNames.addAll(activeNames);
+        List<String> activeLanguages = SiteMenuUtils.getLangList(domain);
+        languages.addAll(activeLanguages);
+        languages.add("");
+        Set<String> urls = new LinkedHashSet<>();
+        for (String lang : languages) {
+            if (lang == null || (!lang.isEmpty() && !lang.matches("[a-zA-Z0-9_-]+"))) {
+                continue;
+            }
+            String prefix = lang.isEmpty() ? "" : "/" + lang;
+            urls.add("https://" + domain + (prefix.isEmpty() ? "/" : prefix));
+            for (String name : oldNames) {
+                if (!activeNames.contains(name) || (!lang.isEmpty() && !activeLanguages.contains(lang))) {
+                    deleteContactHtml(domain, prefixWithLang(lang, name));
+                }
+                urls.add("https://" + domain + prefix + "/" + name);
+            }
+            for (SitePage page : menuPages) {
+                String slug = page.resolvePathSlug();
+                if (page.getPageType() != SitePage.SitePageType.HOME && StringUtils.hasText(slug)) {
+                    urls.add("https://" + domain + prefix + "/" + slug);
+                }
+            }
+        }
+        generateAllPages(domain);
+        urls.add("https://" + domain + "/sitemap.xml");
+        cloudflarePurgeService.purgeByUrls(domain, new ArrayList<>(urls));
+    }
+
+    private void deleteContactHtml(String domain, String pagePath) {
+        Path file = Paths.get(getStaticPageFileName(domain, pagePath));
+        if (!Files.isRegularFile(file)) {
+            return;
+        }
+        // 默认地址也可能属于其他栏目，仅删除由 Contact 模板生成的文件。
+        try {
+            boolean contactPage;
+            try (Stream<String> lines = Files.lines(file)) {
+                contactPage = lines.anyMatch(line -> line.contains("<main data-contact-page"));
+            }
+            if (contactPage) {
+                Files.deleteIfExists(file);
+            }
+        } catch (IOException e) {
+            log.warn("清理 Contact 静态页失败，domain={}, path={}", domain, pagePath, e);
+        }
+    }
+
+    private Set<String> contactPageNames(List<SitePage> menuPages) {
+        return menuPages.stream()
+                .filter(page -> page.getPageType() == SitePage.SitePageType.CONTACT)
+                .map(SitePage::resolvePathSlug)
+                .filter(slug -> slug.matches("[a-zA-Z0-9_-]+"))
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+    }
+
+    /**
      * 输出一轮生成的统计：保存成功页数、失败页面明细（含原因），用于核对静态化遗漏
      */
     private void logGenStats(String domain) {
@@ -296,6 +373,9 @@ public class StaticPageService {
                 }
                 addWebSitemap(domainHtmlVo.getHtmlContent(), "/" + pageName,
                         getPriorityByPageType(sitePage.getPageType().intValue()), domain, lang, sitePage.getPageType().intValue());
+                if (sitePage.getPageType() == SitePage.SitePageType.CONTACT) {
+                    continue;
+                }
                 List<CompletableFuture<Void>> pageTaskList = processPagination(sitePage, null, domainHtmlVo, false, lang, domain, updatedIdsByType);
                 if (!pageTaskList.isEmpty()) {
                     futures.addAll(pageTaskList);
@@ -406,8 +486,7 @@ public class StaticPageService {
                 saveHtml(domain, docName, subVo.getHtmlContent());
                 addWebSitemap(subVo.getHtmlContent(), "/" + docName, 1.0, domain, lang, SitePage.SitePageType.DOCUMENTS);
                 SitePage sub = new SitePage();
-                sub.setPageName(sort.substring(0, sort.lastIndexOf("-")));
-                sub.setId(Long.parseLong(sort.substring(sort.lastIndexOf("-") + 1)));
+                sub.setPageName(sort);
                 List<CompletableFuture<Void>> futures= processPagination(sitePage, sub, subVo, true, lang, domain, null);
             }
         }
@@ -419,7 +498,7 @@ public class StaticPageService {
      * Products → 空则 normalizeString（对齐 resolveCategorySlugUrl）；
      * Documents → 空则 generateSmartSlug（对齐 resolveSlugUrl / 资料分类 04）。
      */
-    private String resolveMenuCategoryPageSegment(int pageType, Map<String, Object> category) {
+    String resolveMenuCategoryPageSegment(int pageType, Map<String, Object> category) {
         if (category == null) {
             return "";
         }
@@ -550,7 +629,7 @@ public class StaticPageService {
      * 从当前列表页 model.pageData.rows 收集「本次更新 id」对应的库 slug 段（与出链 resolveSlugUrl 同口径）。
      */
     @SuppressWarnings("unchecked")
-    private Set<String> collectDeltaSlugSegments(DomainHtmlVo domainHtmlVo, Set<Long> validIdSet) {
+    Set<String> collectDeltaSlugSegments(DomainHtmlVo domainHtmlVo, Set<Long> validIdSet) {
         Set<String> slugs = new HashSet<>();
         if (domainHtmlVo == null || domainHtmlVo.getModelMap() == null
                 || validIdSet == null || validIdSet.isEmpty()) {
@@ -609,7 +688,7 @@ public class StaticPageService {
         }
         if (validIdSet != null) {
             for (Long id : validIdSet) {
-                if (id != null && detailUrl.contains("-" + id)) {
+                if (id != null && leaf.endsWith("-" + id)) {
                     return true;
                 }
             }
@@ -681,7 +760,7 @@ public class StaticPageService {
         }
     }
 
-    private String getStaticPageFileName(String domain, String namePrefix) {
+    String getStaticPageFileName(String domain, String namePrefix) {
         String fileName = sanitizeFileName(namePrefix) + ".html";
         String baseStaticPath = staticOutputPath;
         if (!domain.equals(brandConfig.getDomain())) {
@@ -706,6 +785,19 @@ public class StaticPageService {
             name = "/" + name;
         }
         return PathMatchUtils.matchResult(name, domain).getForwardTarget();
+    }
+
+    /** 按现有页面路由获取同步更新所需的最新 HTML。 */
+    DomainHtmlVo loadRefreshPage(String domain, String path) {
+        if (path.isEmpty()) {
+            return knowledgeService.getHome(jobRestTemplate, domain);
+        }
+        PathMatchUtils.MatchResult route = PathMatchUtils.matchResult("/" + path, domain);
+        if (route.getForwardTarget() == null || route.isRedirect() || Boolean.TRUE.equals(route.getIllegal())) {
+            log.warn("Skip unsupported static refresh path, domain:{}, path:{}", domain, path);
+            return null;
+        }
+        return knowledgeService.getFromApi(jobRestTemplate, route.getForwardTarget(), domain);
     }
 
     /**

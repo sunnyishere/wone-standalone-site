@@ -5,8 +5,7 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
-    <title th:attr="data-title=${article.title}+'-'+${prodBrand.eName}"
-           th:text="${article.title}+'-'+${prodBrand.eName}"></title>
+    <title th:attr="data-title=${article.title}" th:text="${article.title}"></title>
 
     <meta name="description"
           th:content="${article?.description ?: ''}"/>
@@ -22,7 +21,7 @@
     <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
     <meta name="bingbot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
 
-    <meta property="og:title" th:attr="content=${article.title}+'-'+${prodBrand.eName}"/>
+    <meta property="og:title" th:content="${article.title}"/>
     <meta property="og:url"
           th:attr="content=${websiteUrl}"/>
     <meta property="og:type" content="article"/>
@@ -30,7 +29,7 @@
     <meta property="og:locale" th:content="${currentLang} ?: 'en'"/>
     <meta property="og:site_name" th:content="${prodBrand.eName ?: 'DefaultBrand'}"/>
 
-    <meta name="twitter:title" th:attr="content=${article.title}+'-'+${prodBrand.eName}"/>
+    <meta name="twitter:title" th:content="${article.title}"/>
     <meta name="twitter:site" th:content="'@'+${prodBrand.eName ?: 'DefaultBrand'}"/>
     <meta name="twitter:card" content="summary_large_image"/>
     <meta name="twitter:image" th:attr="content=${article.iconUrl}"/>
@@ -113,10 +112,11 @@
             <div class="am-margin-top-xl"
                  th:if="${not #lists.isEmpty(relatedProducts) or not #lists.isEmpty(relatedSuccessCases)}">
                 <th:block th:if="${not #lists.isEmpty(relatedProducts)}"
-                          th:replace="section-related-cards :: relatedCards(${relatedProducts}, 'Deployed Equipment', 'Products More', ${productsPagePath})"></th:block>
+                          th:replace="section-related-cards :: relatedCards(${relatedProducts}, ${advanced['deployed.equipment'] ?: 'Deployed Equipment'}, 'Products More', ${productsPagePath})"></th:block>
                 <th:block th:if="${not #lists.isEmpty(relatedSuccessCases)}"
-                          th:replace="section-related-cards :: relatedCards(${relatedSuccessCases}, 'Reference Projects', 'Reference Projects More', ${referencesPagePath})"></th:block>
+                          th:replace="section-related-cards :: relatedCards(${relatedSuccessCases}, ${advanced['reference.projects'] ?: 'Reference Projects'}, 'Reference Projects More', ${referencesPagePath})"></th:block>
             </div>
+            <th:block th:replace="~{section-document-cards :: documentCards(${documentCards}, ${advanced['related.documents'] ?: ((advanced['related'] ?: 'Related') + ' ' + (advanced['documents'] ?: 'Documents'))}, ${documentCardsPagePath}, null)}"></th:block>
             <div class="am-text-center am-padding-bottom-lg am-margin-lg" style="display:flex;flex-direction:column;align-items:center;text-align:center;font-weight: bold">
                 <div style="width: 100%; height: 1px;background-color: #DDDDDD"></div>
                 <span th:text="${advanced['leave.for.solution']}">Leave your contact information to receive the full technical documentation and a free consultation from our engineers.</span>
@@ -159,7 +159,7 @@
                                             </div>
                                         </div>
                                         <div class="" style="height: 100px;">
-                                            <a class="inline-a-link"
+                                            <a class="inline-a-link" target="_blank" rel="noopener"
                                                     th:title="${scate.i18nTitle}" aria-hidden="false" th:aria-label="${scate.i18nTitle}" th:href="
                         ${currentPathLang} +
                         (${#lists.isEmpty(topNavPages.?[pageType == 3])} ?

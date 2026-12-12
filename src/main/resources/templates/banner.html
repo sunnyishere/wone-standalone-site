@@ -24,10 +24,18 @@
 .hero-embla .hero-embla__container{align-items:stretch}
 </style>
 
+<th:block th:fragment="bannerImageMeta(image)" th:if="${!#strings.isEmpty(image)}">
+    <meta property="og:image"
+          th:content="${#strings.startsWith(image, 'https://') or #strings.startsWith(image, 'http://') ? image :
+                        (#strings.startsWith(image, '//') ? 'https:' + image :
+                        websitePath + (#strings.startsWith(image, '/') ? #strings.substring(image, 1) : image))}">
+</th:block>
+
 <th:block th:fragment="pageBannerPreload"
           th:with="pageHero=${#lists.isEmpty(pageHeroes) ? null : pageHeroes[0]},
                    desktopImage=${pageHero != null and !#strings.isEmpty(pageHero.icon) ? pageHero.icon : (pageHero != null ? pageHero.h5ImgUrl : null)},
                    mobileImage=${pageHero != null and !#strings.isEmpty(pageHero.h5ImgUrl) ? pageHero.h5ImgUrl : (pageHero != null ? pageHero.icon : null)}">
+    <th:block th:replace="~{banner :: bannerImageMeta(${desktopImage})}"></th:block>
     <link th:if="${!#strings.isEmpty(desktopImage)}" rel="preload" as="image" fetchpriority="high"
           media="(min-width: 641px)" th:href="${desktopImage}">
     <link th:if="${!#strings.isEmpty(mobileImage)}" rel="preload" as="image" fetchpriority="high"

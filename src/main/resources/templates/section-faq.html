@@ -9,12 +9,12 @@
 
     <div class="faq-list">
         <div class="faq-item" th:each="item : ${pageFaqList}">
-            <div class="faq-question" onclick="this.parentElement.classList.toggle('faq-open')" >
+            <h3 class="faq-question" style="margin:0;font-weight:inherit;" onclick="this.parentElement.classList.toggle('faq-open')">
                 <span style="flex:1;padding-right:24px;" >
                     <strong th:text="${item.title}"></strong>
                 </span>
                 <span class="faq-arrow tn-icon-down"></span>
-            </div>
+            </h3>
             <div class="faq-answer">
                 <div class="faq-content" th:utext="${item.content}">
                     Answer

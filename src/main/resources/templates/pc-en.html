@@ -1,5 +1,6 @@
 <!-- templates/fragments/header.html -->
-<section data-am-sticky class="am-show-md-up" th:fragment="section(param1)">
+<section class="am-show-md-up" th:fragment="section(param1)"
+         th:attr="data-am-sticky=${nativeStickyHeader == true ? null : '{}'}">
     <div style="background-color: var(--theme-header-color);">
         <div class="am-container">
             <div class="fl">

@@ -1,0 +1,155 @@
+<th:block th:fragment="documentCards(cards, title, pagePath, anchorId)">
+    <section th:if="${cards != null and not #lists.isEmpty(cards)}" class="document-card-section">
+        <div class="am-g" th:id="${anchorId}">
+            <div class="am-u-sm-8 am-text-bold prod-h2-bg dd-clamp-text-1 am-text-lg" style="padding: 0 4px;">
+                <h2 class="inline-header" th:text="${title}">Related Documents</h2>
+            </div>
+            <div class="am-u-sm-4 am-text-right" style="padding: 0 4px;" th:if="${pagePath != null}">
+                <a th:href="${currentPathLang + pagePath}" th:aria-label="${advanced['more'] ?: 'More'}" style="border: none;"
+                   target="_blank" rel="noopener">
+                    <span style="color: #5C779F;text-decoration: underline;" th:text="${advanced['more'] ?: 'More'}">More</span>
+                    <span class="p-icon-a-067 am-padding-left-sm" style="color: #5C779F"></span>
+                </a>
+            </div>
+        </div>
+        <div class="am-margin-bottom-sm" style="border-top: 1px solid #E6E6E6;margin-top: 10px;padding: 10px 0;">
+            <div class="product-library-card" th:each="item : ${cards}"
+                 style="background-color: #FFFFFF;margin: 10px 0 15px;border-radius: 12px;border: 1px solid #E9E9E9;">
+                <div class="am-g dd-hover4 am-padding">
+                    <div style="display: flex;">
+                        <div class="am-margin-right" aria-hidden="true"
+                             style="position: relative;flex: 0 0 100px;height: 100px;border-radius: 16px;overflow: hidden;display: grid;place-items: center;background: #F5F7FA;color: #5C779F;">
+                            <span th:text="${item['format']} ?: '—'"></span>
+                            <img th:unless="${#strings.isEmpty(item['icon'])}" th:src="${item['icon']}" alt=""
+                                 onerror="this.hidden = true"
+                                 style="position: absolute;inset: 0;object-fit: cover;width: 100%;height: 100%;background: #FFF;">
+                        </div>
+                        <div style="flex: 1;min-width: 0;overflow-wrap: anywhere;">
+                            <div th:if="${item['access'] == 1}" style="color: #07C160;">
+                                <span class="p-icon-a-0012"></span>
+                                <span th:text="${advanced['public'] ?: 'Public'} + '.'">Public.</span>
+                            </div>
+                            <div th:if="${item['access'] == 0}" style="color: #F75755;">
+                                <span class="p-icon-a-0022"></span>
+                                <span th:text="${advanced['restricted'] ?: 'Restricted'} + '.'">Restricted.</span>
+                            </div>
+                            <div class="dd-clamp-text-2 am-text-lg">
+                                <a th:if="${item['detailPath'] != null}" th:href="${currentPathLang + item['detailPath']}"
+                                   target="_blank" rel="noopener"
+                                   data-document-detail th:text="${item['name']}" style="color: inherit;border: none;">Document</a>
+                                <span th:unless="${item['detailPath'] != null}" th:text="${item['name']}">Document</span>
+                            </div>
+                            <div style="display: flex;flex-wrap: wrap;">
+                                <span class="am-padding-top-sm am-padding-right-lg" style="color: #5C779F;"
+                                      th:text="${item['category']}"></span>
+                                <span class="am-padding-top-sm" style="color: #767676;"
+                                      th:switch="${item['locale']}">
+                                    <th:block th:case="1">Chinese</th:block>
+                                    <th:block th:case="2">English</th:block>
+                                    <th:block th:case="3">French</th:block>
+                                    <th:block th:case="*">Unknown Language</th:block>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="am-show-lg-only product-library-action"
+                             style="align-self: center;flex: none;margin-left: 16px;">
+                            <th:block th:replace="~{section-document-cards :: action(${item})}"></th:block>
+                        </div>
+                    </div>
+                </div>
+                <div class="am-hide-lg-only am-text-center am-margin-bottom-sm product-library-action">
+                    <th:block th:replace="~{section-document-cards :: action(${item})}"></th:block>
+                </div>
+            </div>
+        </div>
+
+        <div data-document-video-modal role="dialog" aria-modal="true"
+             th:aria-label="${advanced['watch.video'] ?: 'Watch Video'}"
+             style="display: none;position: fixed;inset: 0;background: rgba(0,0,0,.8);z-index: 9999;align-items: center;justify-content: center;padding: 40px 20px;">
+            <div style="width: 90%;max-width: 1200px;position: relative;">
+                <button type="button" data-document-video-close th:aria-label="${advanced['close'] ?: 'Close'}"
+                        style="position: absolute;top: -40px;right: 0;color: #fff;background: none;border: 0;font-size: 24px;">×</button>
+                <div data-document-video-frame style="width: 100%;aspect-ratio: 16 / 9;max-height: 80vh;"></div>
+            </div>
+        </div>
+        <script>
+            (function () {
+                const section = document.currentScript.closest('.document-card-section');
+                const modal = section.querySelector('[data-document-video-modal]');
+                const container = modal.querySelector('[data-document-video-frame]');
+                const closeButton = modal.querySelector('[data-document-video-close]');
+                let activeButton;
+                let previousOverflow;
+
+                function closeVideo() {
+                    modal.style.display = 'none';
+                    container.textContent = '';
+                    document.body.style.overflow = previousOverflow;
+                    activeButton.focus();
+                    activeButton = null;
+                }
+
+                section.addEventListener('click', function (event) {
+                    if (activeButton && (event.target === modal || event.target === closeButton)) {
+                        closeVideo();
+                        return;
+                    }
+                    const playButton = event.target.closest('[data-document-video]');
+                    if (playButton) {
+                        const frame = document.createElement('iframe');
+                        frame.src = playButton.getAttribute('data-document-video');
+                        frame.title = modal.getAttribute('aria-label');
+                        frame.allow = 'autoplay; encrypted-media; picture-in-picture';
+                        frame.allowFullscreen = true;
+                        frame.style.cssText = 'width:100%;height:100%;border:0;';
+                        container.appendChild(frame);
+                        activeButton = playButton;
+                        previousOverflow = document.body.style.overflow;
+                        document.body.style.overflow = 'hidden';
+                        modal.style.display = 'flex';
+                        closeButton.focus();
+                        return;
+                    }
+                    if (event.target.closest('.product-library-action, a, button')) {
+                        return;
+                    }
+                    const card = event.target.closest('.product-library-card');
+                    const detailLink = card && card.querySelector('[data-document-detail]');
+                    if (detailLink) {
+                        detailLink.click();
+                    }
+                });
+                document.addEventListener('keydown', function (event) {
+                    if (activeButton && event.key === 'Escape') {
+                        closeVideo();
+                    }
+                });
+            }());
+        </script>
+    </section>
+</th:block>
+
+<th:block th:fragment="action(item)"
+          th:with="buttonStyle='display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:100px;min-height:36px;padding:4px 12px;border:1px solid var(--theme-wone, #00AEFF);border-radius:100px;background:#fff;color:var(--theme-wone, #00AEFF);font:inherit;line-height:1.25;white-space:nowrap;text-decoration:none;cursor:pointer;'">
+    <a th:if="${item['downloadUrl'] != null}" th:href="${item['downloadUrl']}" th:download="${item['downloadName']}"
+       target="_blank" rel="noopener"
+       th:aria-label="${advanced['download'] ?: 'Download'}" th:style="${buttonStyle}">
+        <span th:text="${item['format']} ?: 'UNKNOWN'">PDF</span>
+        <span class="p-icon-a-0031 am-padding-left-sm"></span>
+    </a>
+    <button type="button" th:if="${item['videoUrl'] != null}" th:data-document-video="${item['videoUrl']}"
+            th:aria-label="${advanced['watch.video'] ?: 'Watch Video'}" th:style="${buttonStyle}">
+        <span>MP4</span>
+        <span class="p-icon-a-0051 am-padding-left-sm"></span>
+    </button>
+    <button type="button" th:if="${item['access'] == 0}" data-trigger="modal-1"
+            data-am-modal="{target: '#doc-modal-1', closeViaDimmer: 0}"
+            th:data-biz-id="${'documents-' + item['id']}"
+            th:aria-label="${advanced['send.inquiry'] ?: 'Send inquiry'}" th:style="${buttonStyle}">
+        <span th:text="${item['format']} ?: 'UNKNOWN'">PDF</span>
+        <span class="p-icon-a-0031 am-padding-left-sm"></span>
+    </button>
+    <span th:if="${item['access'] == 1 and item['type'] == 1 and item['downloadUrl'] == null}"
+          style="color: #999;" th:text="${advanced['no.file'] ?: 'No file'}">No file</span>
+</th:block>
+

@@ -73,6 +73,9 @@ public class SitePage implements Serializable {
     /** 背景图 */
     private String icon;
 
+    /** Mobile banner image. */
+    private String h5ImgUrl;
+
 
     public static  class SitePageType{
         public static final int HOME=1;
@@ -83,6 +86,7 @@ public class SitePage implements Serializable {
         public static final int PROFILE=6;
         public static final int SUCCESS_REFERENCE=7;
         public static final int BLOG=8;
+        public static final int CONTACT=9;
     }
 
     /** 菜单网址段：只认 slugUrl */

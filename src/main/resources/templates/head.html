@@ -30,6 +30,27 @@
         <link rel="icon" type="image/png" th:href="${prodBrand?.icon} ?: ''">
         <link rel="shortcut icon" th:href="${prodBrand?.icon} ?: ''">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <style th:if="${templateType == 'blog-detail' or templateType == 'success-detail'}">
+            #blog-author {
+                --author-scroll-offset: 180px;
+                scroll-margin-top: var(--author-scroll-offset);
+            }
+            @media (max-width: 640px) {
+                #blog-author { --author-scroll-offset: 100px; }
+            }
+            #blog-author:target { position: relative; }
+            /* Ensure the author can reach the same offset even on a short page. */
+            #blog-author:target::after {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 1px;
+                height: calc(100vh - var(--author-scroll-offset));
+                height: calc(100dvh - var(--author-scroll-offset));
+                pointer-events: none;
+            }
+        </style>
         <script>
             document.addEventListener('DOMContentLoaded', function () {
                 var sidebars = document.querySelectorAll('.scroll-sidebar-page .scroll-sidebar, .product-list-page .product-category-sidebar');

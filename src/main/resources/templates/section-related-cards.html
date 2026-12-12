@@ -7,6 +7,7 @@
         <div class="am-u-sm-4 am-margin-bottom-lg am-text-right" style="padding:0 4px;">
             <a th:aria-label="${sectionMoreAria}"
                th:href="${currentPathLang + sectionMoreHref}"
+               target="_blank" rel="noopener"
                style="border:none">
                 <span style="color:#5C779F;text-decoration:underline;"
                       th:text="${advanced['more']}">More</span>
@@ -23,6 +24,7 @@
                             <div class="am-fl am-margin-right am-padding-left phone-clear-padding-min">
                                 <a th:title="${item.cardTitle}"
                                    th:href="${item.cardUrl}"
+                                   target="_blank" rel="noopener"
                                    style="border:none">
                                     <div class="phone-bottom" style="width:100px;height:100px;">
                                         <img class="am-img-responsive prod-rec-img" style="width:100px;height:100px;"
@@ -32,7 +34,7 @@
                                 </a>
                             </div>
                             <div class="am-padding-right" style="height:100px;">
-                                <a th:href="${item.cardUrl}" style="border:none">
+                                <a th:href="${item.cardUrl}" target="_blank" rel="noopener" style="border:none">
                                     <div class="dd-clamp-text-1 am-text-bold"
                                          th:text="${item.cardTitle}">Card Title</div>
                                 </a>

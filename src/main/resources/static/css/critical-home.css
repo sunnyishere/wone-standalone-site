@@ -737,6 +737,13 @@ a:focus,a:active{outline:none;box-shadow:none}
 .home-contact-icon{display:flex !important;grid-row:1 / span 2;align-items:center;justify-content:center;width:56px;height:56px;border:1.5px solid var(--theme-wone);border-radius:12px;color:var(--theme-wone);font-size:24px}
 .home-contact-list strong{color:#000;font-size:16px;line-height:1.35}
 .home-contact-list .home-contact-value{padding-top:7px;color:#000;font-size:16px;line-height:1.65;white-space:pre-line}
+.contact-page{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+.contact-page > .m-hd{position:sticky;top:0;height:auto;flex:none}
+.contact-page > main{display:flex;flex-direction:column;flex:1 0 auto}
+.contact-page .home-contact-panel{display:flex;align-items:center;flex:1 0 auto;margin:0;padding-block:16px}
+.contact-page .home-contact-rfq{padding-block:20px}
+.contact-page .home-rfq-feedback:empty{min-height:0;margin:0}
+.contact-page > .m-footer{flex:none}
 .home-stat-strip{background:#f9f9f9;color:#2b3242}
 .home-stat-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;padding:34px 0;list-style:none}
 .home-stat-item{min-width:0;padding:8px 22px;border-right:1px solid #e6e6e6;text-align:center}

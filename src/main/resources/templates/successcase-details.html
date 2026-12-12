@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
-    <title th:text="${seoPageTitle} + '-' + ${prodBrand.eName}"></title>
+    <title th:text="${seoPageTitle}"></title>
 
 
     <link rel="canonical" th:href="${websiteUrl}" />
@@ -19,7 +19,7 @@
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" th:content="${currentLang} ?: 'en'"/>
-    <meta property="og:title" th:attr="content=${seoPageTitle} + '-' + ${prodBrand.eName}" />
+    <meta property="og:title" th:content="${seoPageTitle}" />
     <meta property="og:description" th:attr="content=${successCase.description} + '-' + ${prodBrand.eName}" />
     <meta property="og:url" th:attr="content=${websiteUrl}" />
     <meta property="og:image" th:attr="content=${successCase.iconUrl}" />
@@ -31,7 +31,7 @@
 
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" th:attr="content=${seoPageTitle} + '-' + ${prodBrand.eName}" />
+    <meta name="twitter:title" th:content="${seoPageTitle}" />
     <meta name="twitter:description" th:attr="content=${successCase.description} + '-' + ${prodBrand.eName}" />
     <meta name="twitter:site" th:attr="content='@' + ${prodBrand.eName}" />
     <meta name="twitter:creator" th:attr="content='@' + ${prodBrand.eName}" />
@@ -91,11 +91,12 @@
                    th:text="${successCase.description}"></p>
             </div>
             <div class="solution-detail-meta am-text-left">
-                <div class="solution-detail-author am-padding-top-xs">
-                    <span th:title="${successCase.author}" aria-hidden="false" th:aria-label="${successCase.author}" class="am-icon-user am-padding-right-xs" style="color:#5C779F;"></span>
-                    <a th:title="${successCase.author}" th:href="${currentPathLang} + (${#lists.isEmpty(topNavPages.?[pageType == 6])} ?
-                                   '/' :
-                                   ('/' + ${#normalizer.resolvePageSlug(topNavPages.?[pageType == 6][0])}))" aria-hidden="false" th:aria-label="${successCase.author}" style="color:#5C779F;" th:text="${successCase.author}"></a>
+                <div class="solution-detail-author am-padding-top-xs"
+                     th:with="authorName=${successCase['author']},hasAuthor=${successCase['authorId'] != null and not #strings.isEmpty(authorName)}">
+                    <span th:title="${authorName}" aria-hidden="false" th:aria-label="${authorName}" class="am-icon-user am-padding-right-xs" style="color:#5C779F;"></span>
+                    <a th:if="${hasAuthor}" href="#blog-author" th:title="${authorName}"
+                       aria-hidden="false" th:aria-label="${authorName}" style="color:#5C779F;" th:text="${authorName}"></a>
+                    <span th:unless="${hasAuthor}" style="color:#5C779F;" th:text="${authorName}"></span>
                     <span th:title="${successCase.title}" aria-hidden="false" th:aria-label="${successCase.title}" class="am-padding-left" style="color:#999999;"
                        th:text="${#dates.format(successCase.created, 'MM/dd/yyyy')}"></span>
                 </div>
@@ -106,6 +107,8 @@
                 <div id="editor" th:utext="${successCase.content}"></div>
             </div>
 
+            <th:block th:replace="section-blog-author :: blogAuthor(${successCase})"></th:block>
+
             <div class="am-margin-top-xl"
                  th:if="${not #lists.isEmpty(relatedProducts) or not #lists.isEmpty(relatedSolutions)}">
                 <th:block th:if="${not #lists.isEmpty(relatedProducts)}"
@@ -113,6 +116,7 @@
                 <th:block th:if="${not #lists.isEmpty(relatedSolutions)}"
                           th:replace="section-related-cards :: relatedCards(${relatedSolutions}, 'Related Solutions', 'Solutions More', ${solutionsPagePath})"></th:block>
             </div>
+            <th:block th:replace="~{section-document-cards :: documentCards(${documentCards}, ${advanced['related.documents'] ?: ((advanced['related'] ?: 'Related') + ' ' + (advanced['documents'] ?: 'Documents'))}, ${documentCardsPagePath}, null)}"></th:block>
             <div class="am-text-center am-padding-bottom-lg am-margin-lg" style="display:flex;flex-direction:column;align-items:center;text-align:center;font-weight: bold">
                 <div style="width: 100%; height: 1px;background-color: #DDDDDD"></div>
                 <span th:text="${advanced['leave.for.case']}">Leave your contact information to receive the full technical white paper, equipment list, and energy efficiency report for this case.</span>
@@ -123,8 +127,6 @@
                     </span>
                 </a>
             </div>
-
-            <th:block th:replace="section-blog-author :: blogAuthor(${successCase})"></th:block>
 
             <th:block th:replace="section-faq :: faqSection(${pageFaqList})"></th:block>
 
@@ -156,7 +158,7 @@
                                             </div>
                                         </div>
                                         <div class="" style="height: 100px;">
-                                            <a class="inline-a-link"
+                                            <a class="inline-a-link" target="_blank" rel="noopener"
                                                     th:title="${scate.i18nTitle}" aria-hidden="false" th:aria-label="${scate.i18nTitle}" th:href="
                         ${currentPathLang} +
                         (${#lists.isEmpty(topNavPages.?[pageType == 7])} ?

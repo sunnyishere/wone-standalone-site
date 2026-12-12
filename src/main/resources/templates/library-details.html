@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title th:text="${library.name} + '-' + ${prodBrand.eName ?: 'DefaultBrand'}"></title>
+    <title th:text="${library.name}"></title>
     <meta name="description" th:content="${library.description ?: library.name}">
     <meta name="keywords" th:content="${library.label ?: ''}">
     <link rel="canonical" th:href="${websiteUrl}"/>
@@ -15,13 +15,13 @@
               th:each="transLang : ${langList}" >
         <link rel="alternate" th:hreflang="${transLang.lang}" th:href="${websitePath + (transLang.lang!= 'en'?transLang.lang + '/':'') + pageName + suffix}" />
     </th:block>
-    <meta property="og:title" th:content="${library.name} + '-' + ${prodBrand.eName ?: 'DefaultBrand'}">
+    <meta property="og:title" th:content="${library.name}">
     <meta property="og:description" th:content="${library.description ?: library.name}">
     <meta property="og:type" content="article">
     <meta property="og:image" th:content="${library.icon}">
     <meta property="og:locale" th:content="${currentLang}">
     <meta property="og:site_name" th:content="${prodBrand.eName ?: 'DefaultBrand'}">
-    <meta name="twitter:title" th:content="${library.name} + '-' + ${prodBrand.eName ?: 'DefaultBrand'}">
+    <meta name="twitter:title" th:content="${library.name}">
     <meta name="twitter:description" th:content="${library.description ?: library.name}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" th:content="${library.icon}">
@@ -203,9 +203,12 @@
 
             <th:block th:replace="site-interaction :: comments('document', ${library.id}, ${library.name})"></th:block>
 
-            <section class="library-detail-panel" th:if="${relatedProducts != null and not relatedProducts.isEmpty()}">
-                <th:block th:replace="section-related-cards :: relatedCards(${relatedProducts}, ${advanced['related.products'] ?: 'Related products'}, ${advanced['more'] ?: 'More'}, ${productsPagePath})"></th:block>
-            </section>
+            <div class="am-padding-xl am-margin-bottom phone-container-all" style="background: #fff;"
+                 th:if="${not #lists.isEmpty(relatedProducts) or not #lists.isEmpty(relatedSolutions) or not #lists.isEmpty(relatedSuccessCases)}">
+                <th:block th:replace="~{section-related-cards :: relatedCards(${relatedProducts}, ${advanced['related.products'] ?: 'Related products'}, ${advanced['more'] ?: 'More'}, ${productsPagePath})}"></th:block>
+                <th:block th:replace="~{section-related-cards :: relatedCards(${relatedSolutions}, ${advanced['related.solutions'] ?: 'Related Solutions'}, ${advanced['more'] ?: 'More'}, ${solutionsPagePath})}"></th:block>
+                <th:block th:replace="~{section-related-cards :: relatedCards(${relatedSuccessCases}, ${advanced['reference.projects'] ?: 'Reference Projects'}, ${advanced['more'] ?: 'More'}, ${referencesPagePath})}"></th:block>
+            </div>
 
             <section class="library-detail-panel"
                      th:if="${pageFaqList != null and not pageFaqList.isEmpty()}">
@@ -219,6 +222,7 @@
                 <h2 class="library-detail-heading" th:text="${(advanced['related'] ?: 'Related') + ' ' + (advanced['documents'] ?: 'Documents')}">Related Documents</h2>
                 <div class="library-related-list">
                     <a class="library-related-item" th:each="item : ${relatedLibraries}"
+                       target="_blank" rel="noopener"
                        th:href="${currentPathLang} + '/' + ${pageName} + '/detail/' + ${#normalizer.resolveSlugUrl(item.slugUrl, item.name)}"
                        th:title="${item.name}">
                         <img class="library-related-image" th:src="${item.icon != null and item.icon != '' ? item.icon : '/images/case-bg.jpg'}" th:alt="${item.name}">

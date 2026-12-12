@@ -19,7 +19,9 @@ function loadImages(container) {
     });
 }
 document.addEventListener('DOMContentLoaded', function () {
-    const topNavPageName = document.getElementById('topNavPageName').value || '';
+    const topNavPage = document.getElementById('topNavPageName');
+    if (!topNavPage) return;
+    const topNavPageName = topNavPage.value || '';
     const cateItems = document.querySelectorAll('.category li');
     const allViewAllBtns = document.querySelectorAll('.view-all-btn');
 

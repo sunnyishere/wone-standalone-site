@@ -3,7 +3,9 @@ package com.rockwill.deploy.service;
 import cn.hutool.core.io.FileUtil;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
+import com.alibaba.fastjson2.JSONException;
 import com.alibaba.fastjson2.JSONObject;
+import com.alibaba.fastjson2.JSONWriter;
 import com.rockwill.deploy.conf.BrandConfig;
 import com.rockwill.deploy.conf.GoogleTagProperties;
 import com.rockwill.deploy.conf.SiteContentProperties;
@@ -1214,7 +1216,26 @@ public class RockwillKnowledgeService {
     }
 
     private void handleSchemaJson(Map<String, Object> model, String websiteUrl, String host) {
+        Object templateName = model.get("templateName");
+        boolean productOrDocumentList = "products".equals(templateName) || "documents".equals(templateName);
         for (String key : model.keySet()) {
+            if (productOrDocumentList && ("faqPageSchemaJson".equals(key) || "breadcrumbSchemaJson".equals(key))) {
+                Object schema = model.get(key);
+                try {
+                    if (schema instanceof String) {
+                        schema = JSON.parseObject((String) schema);
+                    }
+                    if (schema instanceof Map && ((Map<?, ?>) schema).get("@type") instanceof String) {
+                        // 保留 URL 中的斜杠，同时转义会影响 HTML script 边界的字符。
+                        model.put(key, JSON.toJSONString(schema, JSONWriter.Feature.BrowserSecure));
+                        continue;
+                    }
+                } catch (JSONException ignored) {
+                    // 知识库返回格式异常时跳过该段结构化数据。
+                }
+                model.put(key, null);
+                continue;
+            }
             if (key.toLowerCase().endsWith("schemajson") &&
                     (model.get(key) instanceof Map || model.get(key) instanceof List)) {
                 String newVal = JSON.toJSONString(model.get(key));

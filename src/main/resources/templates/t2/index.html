@@ -797,46 +797,7 @@
     </div>
 
     <!-- 首页联系方式：复用首页管理中的联系方式配置。 -->
-    <section class="home-contact-panel"
-             th:if="${homeConfig != null and homeConfig.contact != null and
-                ((homeConfig.contact.email != null and homeConfig.contact.email != '') or
-                 (homeConfig.contact.title != null and homeConfig.contact.title != '') or
-                 (homeConfig.contact.description != null and homeConfig.contact.description != '') or
-                 (homeConfig.contact.phoneWhatsapp != null and homeConfig.contact.phoneWhatsapp != '') or
-                 (homeConfig.contact.globalSupport != null and homeConfig.contact.globalSupport != ''))}">
-        <div class="home-contact-layout">
-            <div class="home-contact-copy">
-                <h2 class="home-contact-title"
-                    th:if="${homeConfig.contact.title != null and homeConfig.contact.title != ''}"
-                    th:text="${homeConfig.contact.title}"></h2>
-                <p class="home-contact-description"
-                   th:if="${homeConfig.contact.description != null and homeConfig.contact.description != ''}"
-                   th:text="${homeConfig.contact.description}"></p>
-                <ul class="home-contact-list">
-            <li th:if="${homeConfig.contact.email != null and homeConfig.contact.email != ''}">
-                <span class="home-contact-icon"><i class="am-icon-envelope-o"></i></span>
-                <strong th:text="${advanced['your.email']}"></strong>
-                <span class="home-contact-value"><a th:href="|mailto:${#strings.trim(homeConfig.contact.email)}?subject=Inquiry&body=Please describe in detail your needs and the products you are inquiring about.|"
-                         th:text="${homeConfig.contact.email}"></a></span>
-            </li>
-            <li th:if="${homeConfig.contact.phoneWhatsapp != null and homeConfig.contact.phoneWhatsapp != ''}">
-                <span class="home-contact-icon"><i class="am-icon-phone"></i></span>
-                <strong th:text="${advanced['phone'] + ' / WhatsApp'}"></strong>
-                <span class="home-contact-value"><a th:href="${'https://wa.me/' + homeConfig.contact.phoneWhatsapp.replaceAll('[^0-9]', '')}"
-                         target="_blank" rel="noopener noreferrer" th:text="${homeConfig.contact.phoneWhatsapp}"></a></span>
-            </li>
-            <li th:if="${homeConfig.contact.globalSupport != null and homeConfig.contact.globalSupport != ''}">
-                <span class="home-contact-icon"><i class="am-icon-globe"></i></span>
-                <strong th:text="${advanced['global.support']}"></strong>
-                <span class="home-contact-value" th:text="${homeConfig.contact.globalSupport}"></span>
-            </li>
-                </ul>
-            </div>
-            <div class="home-contact-rfq">
-                <th:block th:replace="home-inquiry :: homeInquiry"></th:block>
-            </div>
-        </div>
-    </section>
+    <th:block th:replace="~{contact-panel :: contactPanel(contact=${homeConfig?.contact}, pageHeading=${null})}"></th:block>
 
     <input type="hidden" id="topNavPageName"
            th:value="${#lists.isEmpty(topNavPages.?[pageType == 2]) ? '' : #normalizer.resolvePageSlug(topNavPages.?[pageType == 2][0])}">

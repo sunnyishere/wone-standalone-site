@@ -1,6 +1,7 @@
 <th:block th:fragment="preload"
           th:with="desktopImage=${!#strings.isEmpty(category.pcImgUrl) ? category.pcImgUrl : category.h5ImgUrl},
                    mobileImage=${!#strings.isEmpty(category.h5ImgUrl) ? category.h5ImgUrl : category.pcImgUrl}">
+    <th:block th:replace="~{banner :: bannerImageMeta(${desktopImage})}"></th:block>
     <link th:if="${!#strings.isEmpty(desktopImage)}" rel="preload" as="image" fetchpriority="high"
           media="(min-width: 641px)" th:href="${desktopImage}">
     <link th:if="${!#strings.isEmpty(mobileImage)}" rel="preload" as="image" fetchpriority="high"

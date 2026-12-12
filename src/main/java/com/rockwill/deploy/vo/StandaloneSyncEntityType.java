@@ -12,7 +12,8 @@ public enum StandaloneSyncEntityType {
     BLOG(SitePage.SitePageType.BLOG),
     PAGE(0), //菜单sitePage更新
     SITE(-1), //全站公共配置更新
-    SUCCESS_CASE(SitePage.SitePageType.SUCCESS_REFERENCE);
+    SUCCESS_CASE(SitePage.SitePageType.SUCCESS_REFERENCE),
+    DOCUMENT_CATEGORY(SitePage.SitePageType.DOCUMENTS);
 
     final int pageType;
 

@@ -12,4 +12,5 @@ public class StandaloneSyncEvent {
     private Long brandUid;
     private String deployDomain;
     private String source;
+    private String lang;
 }

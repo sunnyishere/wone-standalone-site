@@ -5,14 +5,14 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
-    <title th:text="${seoPageTitle} + '-' + ${prodBrand.eName ?: 'DefaultBrand'}"></title>
+    <title th:text="${seoPageTitle}"></title>
     <meta name="description" th:content="${blog.description} ?: ''" />
     <meta name="keywords"
           th:if="${not #strings.isEmpty(blog.keywords)}"
           th:content="${#strings.replace(blog.keywords, '#', ',')}"/>
 
     <link rel="canonical" th:href="${websiteUrl}" />
-    <meta property="og:title" th:attr="content=${seoPageTitle} + '-' + ${prodBrand.eName ?: 'DefaultBrand'}" />
+    <meta property="og:title" th:content="${seoPageTitle}" />
     <meta property="og:description" th:content="${blog.description} ?: ''" />
     <meta property="og:url" th:attr="content=${websiteUrl}" />
     <link th:if="${not #lists.isEmpty(langList) and langList.size() > 1}" rel="alternate" hreflang="x-default" th:href="${websitePath  + pageName + suffix}"/>
@@ -25,7 +25,7 @@
     <meta property="og:image" th:attr="content=${blog.iconUrl}" />
     <meta property="og:site_name" th:content="${prodBrand.eName ?: 'DefaultBrand'}" />
 
-    <meta name="twitter:title" th:attr="content=${seoPageTitle} + '-' + ${prodBrand.eName ?: 'DefaultBrand'}" />
+    <meta name="twitter:title" th:content="${seoPageTitle}" />
     <meta name="twitter:description" th:content="${blog.description} ?: ''" />
     <meta name="twitter:site" th:attr="content='@' + ${prodBrand.eName ?: 'DefaultBrand'}" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -83,12 +83,12 @@
                    th:text="${blog.description}"></p>
             </div>
             <div class="solution-detail-meta am-text-left">
-                <div class="solution-detail-author am-padding-top-xs">
+                <div class="solution-detail-author am-padding-top-xs"
+                     th:with="hasAuthor=${blog['authorId'] != null and not #strings.isEmpty(blog.author)}">
                     <span th:title="${blog.author}" aria-hidden="false" th:aria-label="${blog.author}" class="am-icon-user am-padding-right-xs" style="color:#5C779F;"></span>
-                    <a th:title="${blog.author}" th:href="${currentPathLang} + (${#lists.isEmpty(topNavPages.?[pageType == 6])} ?
-                                   '/' :
-                                   ('/' + ${#normalizer.resolvePageSlug(topNavPages.?[pageType == 6][0])}))"
+                    <a th:if="${hasAuthor}" href="#blog-author" th:title="${blog.author}"
                        aria-hidden="false" th:aria-label="${blog.author}" style="color:#5C779F;" th:text="${blog.author}"></a>
+                    <span th:unless="${hasAuthor}" style="color:#5C779F;" th:text="${blog.author}"></span>
                     <span th:title="${blog.title}" aria-hidden="false" th:aria-label="${blog.title}" class="am-padding-left" style="color:#999999;"
                        th:text="${#dates.format(blog.created, 'MM/dd/yyyy')}"></span>
                 </div>
@@ -104,6 +104,10 @@
 
             <th:block th:if="${not #lists.isEmpty(relatedProducts)}"
                       th:replace="section-related-cards :: relatedCards(${relatedProducts}, ${advanced['related']} + ' ' + ${advanced['products']}, 'Products More', ${productsPagePath})"></th:block>
+
+            <th:block th:replace="~{section-related-cards :: relatedCards(${relatedSolutions}, ${advanced['related.solutions'] ?: 'Related Solutions'}, ${advanced['more'] ?: 'More'}, ${solutionsPagePath})}"></th:block>
+            <th:block th:replace="~{section-related-cards :: relatedCards(${relatedSuccessCases}, ${advanced['reference.projects'] ?: 'Reference Projects'}, ${advanced['more'] ?: 'More'}, ${referencesPagePath})}"></th:block>
+            <th:block th:replace="~{section-document-cards :: documentCards(${documentCards}, ${advanced['related.documents'] ?: ((advanced['related'] ?: 'Related') + ' ' + (advanced['documents'] ?: 'Documents'))}, ${documentCardsPagePath}, null)}"></th:block>
 
             <th:block th:replace="section-faq :: faqSection(${pageFaqList})"></th:block>
 
@@ -134,7 +138,7 @@
                                         </div>
                                         <div class="" style="height: 100px;">
                                             <a th:title="${blog.title}" aria-hidden="false" th:aria-label="${blog.title}"
-                                               class="inline-a-link" th:href="
+                                               class="inline-a-link" target="_blank" rel="noopener" th:href="
                         ${currentPathLang} +
                         (${#lists.isEmpty(topNavPages.?[pageType == 8])} ?
            '/' :

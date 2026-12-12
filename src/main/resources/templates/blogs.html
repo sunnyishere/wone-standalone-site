@@ -89,13 +89,14 @@ basePath =${websitePath +pageName}">
             style="margin: 0 0 20px 0;padding: 10px">
             <li class="dd-hover4 am-margin-top" style="padding: 0 10px !important;"
                 th:if="${not #lists.isEmpty(pageData.rows)}"
-                th:each="index : ${pageData.rows}">
+                th:each="index : ${pageData.rows}"
+                th:with="detailUrl=${currentPathLang} + (${#lists.isEmpty(topNavPages.?[pageType == 8])} ?
+                '/' :
+                ('/' + ${#normalizer.resolvePageSlug(topNavPages.?[pageType == 8][0])} + '/') ) +
+                ${#normalizer.resolveSlugUrl(index.slugUrl, index.title)}">
                 <div style="background-color: #FFFFFF;padding: 15px;border-radius: 12px;">
                     <a class="inline-a-link" th:title="${index.i18nTitle}" aria-hidden="false" th:aria-label="${index.i18nTitle}"
-                   th:href="${currentPathLang} + (${#lists.isEmpty(topNavPages.?[pageType == 8])} ?
-                   '/' :
-                   ('/' + ${#normalizer.resolvePageSlug(topNavPages.?[pageType == 8][0])} + '/') ) +
-                   ${#normalizer.resolveSlugUrl(index.slugUrl, index.title)}">
+                       th:href="${detailUrl}">
                         <div class="image-box3">
                             <img th:alt="${index.i18nTitle}" th:src="${index.iconUrl}" alt="" class="image-square">
                         </div>
@@ -108,9 +109,8 @@ basePath =${websitePath +pageName}">
                         <div class="am-fl dd-clamp-text-1" style="width: 40%;color: #5C779F;">
                             <span class="am-icon-user"></span>
                             <a class="device-aware-link" aria-hidden="false" th:aria-label="${index.author}" th:title="${index.author}"
-                               th:href="${currentPathLang} + (${#lists.isEmpty(topNavPages.?[pageType == 6])} ?
-                               '/' :
-                               ('/' + ${#normalizer.resolvePageSlug(topNavPages.?[pageType == 6][0])}))" style="border: none">
+                               th:href="${detailUrl + (index['authorId'] != null and not #strings.isEmpty(index.author) ? '#blog-author' : '')}"
+                               style="border: none">
                                 <span th:text="${index.author}"></span>
                             </a>
                         </div>

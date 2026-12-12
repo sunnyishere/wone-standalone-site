@@ -52,7 +52,11 @@
     <th:block th:replace="head :: commonHead"></th:block>
     <th:block th:replace="list-infinite-scroll :: assets"></th:block>
     <th:block th:replace="t2/banner :: bannerStyle"></th:block>
-    <script type="application/ld+json" th:utext="${faqPageSchemaJson != null ? faqPageSchemaJson : '{}'}">
+    <script th:if="${faqPageSchemaJson != null}" type="application/ld+json" th:inline="javascript">
+        [(${faqPageSchemaJson})]
+    </script>
+    <script th:if="${breadcrumbSchemaJson != null}" type="application/ld+json" th:inline="javascript">
+        [(${breadcrumbSchemaJson})]
     </script>
 </head>
 
@@ -123,7 +127,7 @@
                     <div class="product-category-heading">
                         <a th:title="${cate.i18nName}" th:aria-label="${cate.i18nName}" class="am-text-bold"
                            th:href="${currentPathLang + '/' + pageName + '/' + #normalizer.resolveCategorySlugUrl(cate, cate['name'])}">
-                            <span class="inline-header"><span th:text="${cate.i18nName}"></span></span>
+                            <h2 class="inline-header" th:text="${cate.i18nName}"></h2>
                         </a>
                         <button type="button" class="product-category-toggle"
                                 th:if="${cate.children != null and not cate.children.empty}"
@@ -150,7 +154,7 @@
            #normalizer.resolvePageSlug(topNavPages.?[pageType == 2][0]) +
            '/' +
            #normalizer.resolveCategorySlugUrl(subCategory, subCategory['name'])}">
-                                <span th:text="${subCategory.i18nName}"></span>
+                                <h3 class="inline-header" th:text="${subCategory.i18nName}"></h3>
                             </a>
                         </li>
                     </ul>

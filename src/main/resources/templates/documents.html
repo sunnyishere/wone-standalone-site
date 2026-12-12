@@ -37,13 +37,17 @@
 
     <meta name="format-detection" content="telephone=no">
     <meta name="renderer" content="webkit">
-    <th:block th:with="pageHeroes=${topNavPages.?[pageType == 4]}">
-        <th:block th:replace="banner :: pageBannerPreload"></th:block>
+    <th:block th:with="pageHeroes=${topNavPages.?[pageType == 4]},category=${documentCategory}">
+        <th:block th:replace="${category != null} ? ~{product-category-banner :: preload} : ~{banner :: pageBannerPreload}"></th:block>
     </th:block>
     <th:block th:replace="head :: commonHead"></th:block>
     <th:block th:replace="list-infinite-scroll :: assets"></th:block>
     <th:block th:replace="banner :: bannerStyle"></th:block>
-    <script type="application/ld+json" th:utext="${faqPageSchemaJson != null ? faqPageSchemaJson : '{}'}">
+    <script th:if="${faqPageSchemaJson != null}" type="application/ld+json" th:inline="javascript">
+        [(${faqPageSchemaJson})]
+    </script>
+    <script th:if="${breadcrumbSchemaJson != null}" type="application/ld+json" th:inline="javascript">
+        [(${breadcrumbSchemaJson})]
     </script>
 </head>
 
@@ -58,8 +62,8 @@
     <th:block th:replace="phone-en2 :: r-nav"></th:block>
 </header>
 <div class="header-height"></div>
-<th:block th:with="pageHeroes=${topNavPages.?[pageType == 4]}">
-    <th:block th:replace="banner :: pageBanner"></th:block>
+<th:block th:with="pageHeroes=${topNavPages.?[pageType == 4]},category=${documentCategory}">
+    <th:block th:replace="${category != null} ? ~{product-category-banner :: banner} : ~{banner :: pageBanner}"></th:block>
 </th:block>
 <nav class="m-cat-nav" id="page-list-content">
     <div class="am-container">
@@ -106,7 +110,6 @@
                         <li th:each="index : ${association}"
                             th:style="${selectValue == index.i18nName} ? 'background-color: var(--theme-wone);color: #FFFFFF;' : ''">
                             <a th:title="${index.i18nName}" aria-hidden="false" th:aria-label="${index.i18nName}" th:style="${selectValue == index.i18nName} ? 'background-color: var(--theme-wone);color: #FFFFFF;' : ''"
-                               th:text="${index.i18nName}"
                                th:href="${currentPathLang} +
                                ${#lists.isEmpty(topNavPages.?[pageType == 4]) ?
                     '/' :
@@ -114,6 +117,7 @@
                     #normalizer.resolvePageSlug(topNavPages.?[pageType == 4][0]) +
                     '/' +
                     #normalizer.resolveSlugUrl(index.slugUrl, index.name)}">
+                                <h2 style="margin: 0; font: inherit;" th:text="${index.i18nName}"></h2>
                             </a>
                         </li>
                     </ul>

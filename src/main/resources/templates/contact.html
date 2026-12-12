@@ -1,0 +1,38 @@
+<!doctype html>
+<html class="no-js" th:fragment="contactPage(bannerTemplate)" th:lang="${currentLang ?: 'en'}"
+      th:with="templateType='home',
+               bannerFragment=${bannerTemplate ?: 'banner'},
+               pageHeroes=${topNavPages.?[pageType == 9]},
+               hasPageBanner=${bannerFragment == 't2/banner' or (!#lists.isEmpty(pageHeroes) and (!#strings.isEmpty(pageHeroes[0].icon) or !#strings.isEmpty(pageHeroes[0].h5ImgUrl)))}">
+<head>
+    <meta charset="utf-8">
+    <title th:text="${!#strings.isEmpty(pageTitle) ? pageTitle : i18nName}"></title>
+    <meta name="description" th:content="${pageContent ?: ''}">
+    <meta name="keywords" th:content="${pageKeyword ?: ''}">
+    <link rel="canonical" th:href="|${websitePath}${#strings.isEmpty(currentPathLang) ? '' : #strings.substring(currentPathLang, 1) + '/'}${pageName}|">
+    <th:block th:if="${langList != null and #lists.size(langList) > 1}">
+        <link rel="alternate" hreflang="x-default" th:href="|${websitePath}${pageName}|">
+        <link rel="alternate" th:each="language : ${langList}" th:hreflang="${language.lang}"
+              th:href="|${websitePath}${language.lang == 'en' ? '' : language.lang + '/'}${pageName}|">
+    </th:block>
+    <th:block th:replace="~{${bannerFragment} :: pageBannerPreload}"></th:block>
+    <th:block th:replace="head :: commonHead"></th:block>
+    <th:block th:replace="~{${bannerFragment} :: bannerStyle}"></th:block>
+</head>
+<body class="body-bg contact-page">
+<header class="m-hd" style="background-color: var(--theme-header-bg);" th:with="nativeStickyHeader=${true}">
+    <th:block th:replace="~{pc-en :: section(param1=${pageName})}"></th:block>
+    <th:block th:replace="phone-en :: phone-header"></th:block>
+    <th:block th:replace="phone-en2 :: r-nav"></th:block>
+</header>
+<main data-contact-page="true">
+    <th:block th:replace="~{${bannerFragment} :: pageBanner}"></th:block>
+    <th:block th:replace="~{contact-panel :: contactPanel(contact=${footerContact}, pageHeading=${i18nName ?: pageName})}"></th:block>
+</main>
+<th:block th:replace="search :: search"></th:block>
+<th:block th:replace="inquiry :: inquiry"></th:block>
+<th:block th:replace="~{right-menu :: right-menu(param1=${pageName})}"></th:block>
+<th:block th:replace="footer :: footer"></th:block>
+<script th:src="@{${'/js/home.js?v=' + version}}" defer></script>
+</body>
+</html>
