@@ -1169,13 +1169,10 @@ public class RockwillKnowledgeService {
             String brandUrl = model.get("brandUrl").toString();
             model.put("brandUrl", brandUrl.toLowerCase());
         }
-        if (model.containsKey("currentLang")
-                && model.get("currentLang") != null && !model.get("currentLang")
-                .equals("en")) {
-            model.put("langEName", languageMap.get(model.get("currentLang").toString()).toLowerCase());
-        } else {
-            model.put("langEName", "english");
-        }
+        // CMS 的部分响应使用完整语言码，语言名称映射按短码查找。
+        String currentLang = Objects.toString(model.get("currentLang"), "en").trim().toLowerCase(Locale.ROOT);
+        String shortLang = currentLang.split("[-_]", 2)[0];
+        model.put("langEName", languageMap.getOrDefault(shortLang, "english").toLowerCase(Locale.ROOT));
         model.put("currentHost", host);
         String tagId = googleTagProperties.getId();
         if (googleTagProperties.getDomains().containsKey(host)) {
