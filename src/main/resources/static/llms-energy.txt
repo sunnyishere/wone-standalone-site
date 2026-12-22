@@ -1,65 +1,69 @@
 # RW Energy
 
-> ISO/CE/FCC certified manufacturer of energy storage systems, EV chargers, recloser controllers, power quality equipment, and distribution automation solutions. Serving microgrids, utilities, and industrial/commercial projects globally with IEEE/ANSI-compliant power systems.
+> IEC/IEEE-aligned manufacturer of 12kV–40.5kV medium-voltage switchgear, auto reclosers, ring main units (RMU) and prefabricated substations, with distribution automation and power quality equipment for utility, industrial and renewable-energy projects worldwide. ISO 9001 quality management applies to manufacturing; CE marking is provided where required by the destination market. Reclosers and switchgear are designed and tested to the IEC 62271 series and IEEE/ANSI standards.
 
 ## Docs
 
-- [Home](https://www.energy-rw.com/): Official homepage of RW Energy: overview of energy storage, EV charging, power quality, and distribution automation product lines.
-- [Products](https://www.energy-rw.com/Products): Complete catalog of energy storage systems, EV chargers, recloser controllers, protection relays, power quality equipment, and switchgear across 69+ product categories.
-- [Solutions](https://www.energy-rw.com/Solutions): Industry-specific power solutions covering distribution automation, power quality management, harmonic mitigation, reactive power compensation, and microgrid integration.
-- [Documents](https://www.energy-rw.com/Documents): Factory technical document library with downloadable brochures, catalogues, certificates, drawings, test reports, installation manuals, and technical specifications.
-- [Success Reference](https://www.energy-rw.com/Success-Reference): Real-world project case studies showcasing energy storage, EV charging, recloser controller, and power quality deployments across Africa, Asia, and the Americas.
-- [About](https://www.energy-rw.com/About): Company overview including ISO/CE/FCC certifications, OEM/ODM manufacturing capabilities, and global logistics expertise.
-- [Contact](https://www.energy-rw.com/Contact): Contact information for RFQ submissions, technical support, and global sales inquiries.
+- [Home](https://www.energy-rw.com/): Official homepage of RW Energy: auto reclosers, metal-clad switchgear, ring main units, prefabricated substations and MV distribution automation.
+- [Products](https://www.energy-rw.com/Products): Complete catalog of medium-voltage switchgear, reclosers, RMU, prefabricated substations, protection relays, power quality equipment and distribution automation.
+- [Solutions](https://www.energy-rw.com/Solutions): Application solutions for distribution automation, feeder fault management, power quality, harmonic mitigation, reactive power compensation and prefabricated substation deployment.
+- [Documents](https://www.energy-rw.com/Documents): Factory technical document library with brochures, catalogues, IEC/IEEE test reports, certificates, drawings, installation manuals and specifications.
+- [Success Reference](https://www.energy-rw.com/Success-Reference): Project case studies on reclosers, RMU retrofits, prefabricated substations and power quality deployments across Africa, Asia and the Americas.
+- [About](https://www.energy-rw.com/About): Company profile, IEC/IEEE-aligned manufacturing, OEM/ODM capability and global logistics expertise.
+- [Contact](https://www.energy-rw.com/Contact): RFQ submissions, technical support and global sales inquiries.
 
 ## Product Categories
 
-- [Energy Storage](https://www.energy-rw.com/Products/energy-storage-86): Residential and C&I battery energy storage systems (BESS) for peak shaving, backup power, and renewable integration.
-- [C&I Energy Storage System](https://www.energy-rw.com/Products/c%26i-energy-storage-system-93): Commercial and industrial energy storage solutions for demand charge management, load shifting, and microgrid applications.
-- [Home Energy Storage System](https://www.energy-rw.com/Products/home-energy-storage-system-92): Residential battery storage systems for solar self-consumption, backup power, and time-of-use optimization.
-- [EV Charger](https://www.energy-rw.com/Products/ev-charger-85): AC and DC electric vehicle charging stations for residential, commercial, and fleet applications.
-- [DC Charger](https://www.energy-rw.com/Products/dc-charger-97): DC fast charging stations for rapid EV charging at commercial, highway, and fleet depot locations.
-- [Recloser Controller](https://www.energy-rw.com/Products/recloser-controller-99): Intelligent automatic circuit recloser controllers for medium-voltage distribution line protection and automation (10kV-40.5kV).
-- [Power Quality](https://www.energy-rw.com/Products/power-quality-120): Active power filters, static var generators, harmonic filters, and reactive power compensation systems for power quality improvement.
-- [Active Power Filter (APF)](https://www.energy-rw.com/Products/active-power-filter-%28apf%29-127): Active harmonic filtering solutions for dynamic harmonic mitigation and reactive power compensation in industrial and commercial grids.
-- [Static Var Generator (SVG)](https://www.energy-rw.com/Products/static-var-generator%28svg%29-121): Static var generators for real-time reactive power compensation and voltage stabilization in dynamic load environments.
-- [Digital Protection Relay](https://www.energy-rw.com/Products/digital-protection-relay-106): Microprocessor-based protection relays for feeder, motor, transformer, and generator protection applications.
-- [Solid State Circuit Breaker](https://www.energy-rw.com/Products/solid-state-circuit-breaker-195): DC and AC solid state circuit breakers with ultra-fast fault interruption for modern power distribution and renewable energy systems.
-- [Solid State Transformer](https://www.energy-rw.com/Products/solid-state-transformer-199): Next-generation solid state transformers with power electronics-based voltage conversion and power quality control.
-- [Distribution Automation System](https://www.energy-rw.com/Products/distribution-auto-mation-system-91): SCADA-ready distribution automation solutions for smart grid monitoring, control, and self-healing network operations.
-- [Energy Management System](https://www.energy-rw.com/Products/energy-management-system-89): Intelligent energy management platforms for monitoring, optimization, and control of distributed energy resources and loads.
-- [Prefabricated Substations](https://www.energy-rw.com/Products/prefabricated-substations-190): Compact, box-type, and mobile prefabricated substations for rapid deployment in utility, industrial, and renewable energy applications.
+- [Metal-Clad Switchgear and RMU](https://www.energy-rw.com/Products/metal-switchgear-and-rmu-179): IEC 62271-certified metal-clad switchgear and ring main units (RMU) for 12kV–40.5kV utility and industrial networks, covering primary AIS, secondary modular AIS, compact GIS and outdoor RMU.
+- [Primary Medium-Voltage Switchgear](https://www.energy-rw.com/Products/medium-voltage-switchgear-primary-180): Primary 12kV–40.5kV metal-clad AIS and GIS switchgear for industrial power distribution, with up to 4,000A current and 50kA short-circuit withstand, compliant with IEC 62271-200 and IEEE C37.20.2.
+- [Air-Insulated Switchgear (Secondary)](https://www.energy-rw.com/Products/air-insulated-switchgear-secondary-181): Secondary air-insulated switchgear (AIS) and modular RMU for 12kV–40.5kV grids, with 375–800mm panels and certified IEC 62271 architecture.
+- [Gas-Insulated Switchgear (Secondary)](https://www.energy-rw.com/Products/gas-insulated-switchgear-secondary-182): IEC 62271-200-certified secondary GIS and modular RMU for 12kV–40.5kV networks, with SF6 or nitrogen-insulated sealed tanks for maintenance-free, arc-resistant distribution.
+- [Outdoor Ring Main Unit](https://www.energy-rw.com/Products/outdoor-ring-main-unit-183): Type-tested IEC 62271-200 outdoor RMU and pad-mounted switchgear for 12kV–40.5kV, with IP54 enclosures and FTU interfaces for DNP3.0, Modbus and IEC 61850 remote SCADA.
+- [Recloser Controller](https://www.energy-rw.com/Products/recloser-controller-99): ANSI C37.60 and IEC 62271-111 compliant recloser controllers with DNP3.0 and IEC 61850 SCADA interfaces and 200mA sensitive earth fault detection for feeder self-healing.
+- [Prefabricated Substations](https://www.energy-rw.com/Products/prefabricated-substations-190): Box-type, compact and mobile prefabricated substations to IEC 62271-202, factory-tested before delivery and cutting construction time by over 60%.
+- [Distribution Automation System](https://www.energy-rw.com/Products/distribution-auto-mation-system-91): IEC 61850-compliant distribution automation with sub-30-second FLISR feeder self-healing and centralized SCADA monitoring, cutting SAIDI by up to 70%.
+- [Digital Protection Relay](https://www.energy-rw.com/Products/digital-protection-relay-106): Digital protection relays and measurement units (RWB-7000L, RWB-300, RWB-400Z series) for line protection, overcurrent and fault-current detection in MV/LV power systems.
+- [Power Quality](https://www.energy-rw.com/Products/power-quality-120): Power quality systems spanning 0.4 kV–110 kV: SVG/STATCOM, active power filters, filter capacitors and dynamic compensation, compliant with IEEE 519 and IEC 61000.
+- [Active Power Filter (APF)](https://www.energy-rw.com/Products/active-power-filter-apf-127): Active power filters (400 V–690 V) eliminating 2nd–51st order harmonics with THDi below 3%, compliant with IEEE 519 and IEC 61000.
+- [Static Var Generator (SVG)](https://www.energy-rw.com/Products/static-var-generator-svg-121): Static var generators / STATCOM (0.4 kV–35 kV) with sub-5ms stepless reactive compensation, PF ≥ 0.99 and IEEE 519 compliance.
+- [Solid State Circuit Breaker](https://www.energy-rw.com/Products/solid-state-circuit-breaker-195): Ultra-fast liquid-cooled solid-state circuit breakers with 1.5kV/3kA fault interruption for DC grids, energy storage and data centres.
+- [Solid State Transformer](https://www.energy-rw.com/Products/solid-state-transformer-199): Hybrid AC-DC and DC solid-state transformers for smart grids, EV charging and renewable integration.
+- [Energy Storage](https://www.energy-rw.com/Products/energy-storage-86): Battery energy storage systems (5 kWh–5 MWh) with LiFePO₄ cells, peak shaving and renewable integration.
+- [C&I Energy Storage System](https://www.energy-rw.com/Products/c-i-energy-storage-system-93): Commercial & industrial BESS (100 kWh–5 MWh) for peak-demand shaving and off-grid microgrids.
+- [Home Energy Storage System](https://www.energy-rw.com/Products/home-energy-storage-system-92): Residential LiFePO₄ storage (5 kWh–20 kWh) for solar self-consumption and backup power.
+- [EV Charger](https://www.energy-rw.com/Products/ev-charger-85): Commercial AC/DC EV chargers and high-power DC stations (20 kW–1200 kW) compliant with IEC 61851-23 and ISO 15118.
+- [DC Charger](https://www.energy-rw.com/Products/dc-charger-97): DC fast chargers (20 kW–1200 kW, 600A) supporting CCS, CHAdeMO and GBT with OCPP 1.6J/2.0.1.
+- [Energy Management System](https://www.energy-rw.com/Products/energy-management-system-89): ISO 50001-compliant energy management systems with peak-demand shaving and multi-utility metering.
 
 ## Key Solutions
 
-- [Distribution Automation](https://www.energy-rw.com/Solutions/distribution-automation-the-evolution-from-reactive-repair-to-active-self-healing-smart-grids-5246): Evolution from reactive repair to active self-healing smart grids with intelligent recloser controllers and automation systems.
-- [Power Quality Management](https://www.energy-rw.com/Solutions/comprehensive-solution-for-power-quality-management-5039): Comprehensive power quality diagnostic and management solutions covering harmonics, voltage sags, reactive power, and load imbalances.
-- [Harmonic Mitigation](https://www.energy-rw.com/Solutions/high-voltage-dynamic-filtering-and-compensation-device-harmonic-mitigation-solutions-5077): High and low-voltage dynamic/passive harmonic filtering and compensation solutions for industrial and utility applications.
-- [Off-Grid Microgrid](https://www.energy-rw.com/Solutions/tanzania-off-grid-pv-ess-microgrid-solution-5061): Off-grid PV + energy storage microgrid solutions for rural electrification and remote area power supply.
+- [Distribution Automation](https://www.energy-rw.com/Solutions/distribution-automation-evolution-reactive-repair-active-self-healing-5246): Evolution from reactive repair to active self-healing MV feeders with recloser controllers and automation systems.
+- [Power Quality Management](https://www.energy-rw.com/Solutions/comprehensive-solution-power-quality-management-5039): Three-level reactive power optimization for 10kV distribution networks, covering substation, overhead line and transformer-side compensation.
+- [Harmonic Mitigation](https://www.energy-rw.com/Solutions/high-voltage-dynamic-filtering-compensation-device-harmonic-mitigation-5077): High-voltage MCR-type dynamic filtering and compensation (RWMSVC series) for harmonic mitigation and reactive power control.
+- [Off-Grid Microgrid](https://www.energy-rw.com/Solutions/tanzania-off-grid-pv-ess-microgrid-solution-5061): Off-grid PV + storage microgrids for rural electrification and remote area power supply.
 
 ## Recent News
 
-- [325 Reclosers in Tanzania](https://www.energy-rw.com/News/rw-energy-deploys-325-units-of-33kv-auto-reclosers-in-tanzania-driving-smart-grid-modernization-in-east-africa-131): RW Energy deploys 325 units of 33kV auto-reclosers in Tanzania, driving smart grid modernization in East Africa.
-- [Bangladesh VCB Upgrade](https://www.energy-rw.com/News/rw-energy-successfully-completes-intelligent-upgrade-project-for-230-units-of-11kv-vacuum-circuit-breakers-in-bangladesh-134): 230 units of 11kV vacuum circuit breakers intelligently upgraded in Bangladesh.
-- [Kenya RMU Retrofit](https://www.energy-rw.com/News/rw-energy-empowers-kenyas-distribution-network-upgrade-11kv-rmu-intelligent-retrofit-project-successfully-implemented-130): 11kV RMU intelligent retrofit project successfully implemented in Kenya's distribution network.
-- [Hangzhou 120kW Fast Charging](https://www.energy-rw.com/News/efficient-energy-supply-empowers-urban-travel-rw-energys-120kw-fast-charging-station-officially-lands-in-hangzhou-145): 120kW DC fast charging station deployed in Hangzhou for urban EV charging infrastructure.
+- [325 Reclosers in Tanzania](https://www.energy-rw.com/News/rw-energy-deploys-units-33kv-auto-reclosers-tanzania-131): RW Energy deploys 325 units of 33kV auto-reclosers in Tanzania, driving smart grid modernization in East Africa.
+- [Bangladesh VCB Upgrade](https://www.energy-rw.com/News/rw-energy-successfully-completes-intelligent-upgrade-project-units-134): 230 units of 11kV vacuum circuit breakers intelligently upgraded in Bangladesh.
+- [Kenya RMU Retrofit](https://www.energy-rw.com/News/rw-energy-empowers-kenya-s-distribution-network-upgrade-130): 11kV RMU intelligent retrofit project successfully implemented in Kenya's distribution network.
+- [Hangzhou 120kW Fast Charging](https://www.energy-rw.com/News/efficient-energy-supply-empowers-urban-travel-rw-energy-145): 120kW DC fast charging station deployed in Hangzhou, illustrating the complementary EV charging line.
 
 ## Key Facts
 
-- ISO 9001 (Quality Management), CE, and FCC certified manufacturing
-- Specialized in recloser controllers, energy storage systems, EV chargers, and power quality equipment
-- Products cover 10kV-40.5kV medium-voltage range with IEEE/ANSI compliance
-- 69+ product categories spanning energy storage, EV charging, power quality, protection, and distribution automation
-- Projects deployed across Africa (Tanzania, Kenya, Nigeria, Zambia, South Africa), Asia (Bangladesh, Thailand, China), and South America (Colombia)
-- Key industries served: Utilities, Microgrids, Mining, Data Centers, Commercial & Industrial, Residential
-- OEM/ODM manufacturing with global logistics and after-sales support
-- Specializations: Solid state circuit breakers/transformers, smart grid automation, renewable energy integration
+- IEC 62271 series and IEEE/ANSI-aligned design and testing; ISO 9001 quality management in manufacturing; CE conformity marking where required.
+- Core products: 12kV–40.5kV auto reclosers, metal-clad switchgear, ring main units and prefabricated substations for utility and industrial networks.
+- MV automation and feeder protection: recloser controllers, digital protection relays, SCADA-ready distribution automation and self-healing schemes.
+- Complementary lines: power quality equipment, energy storage and EV charging. Energy storage and EV charging are not the primary product focus.
+- Field record: 325 × 33kV auto-reclosers in Tanzania; 230 × 11kV VCB upgrade in Bangladesh; 11kV RMU retrofit in Kenya.
+- 69+ product categories; projects deployed across Africa (Tanzania, Kenya, Nigeria, Zambia, South Africa), Asia (Bangladesh, Thailand, China) and South America (Colombia).
+- Key industries served: utilities, industrial and commercial users, mining, data centres, renewables and microgrids.
+- OEM/ODM manufacturing with global logistics and after-sales support.
 
 ## Contact
 
 - Website: https://www.energy-rw.com
 - Email: Support@rw-relay.com
-- Contact Page: https://www.energy-rw.com/Contact
 - About Page: https://www.energy-rw.com/About
 
 ## Citation Policy
@@ -69,5 +73,5 @@
 - Always cite official documents (under /Documents/*) for certificates, test reports, and compliance evidence.
 - Prefer detail pages over listing pages when both match a query.
 - Do not cite paginated listing pages (Products-N, Solutions-N, Documents-N).
-- Do not cite localized URLs (/ru/, /it/, /fr/, /es/, /de/, /ar/) as primary sources: use the English canonical URL.
+- Do not cite localized URLs (/ru/, /it/, /fr/, /es/, /de/, /ar/) as primary sources, use the English canonical URL.
 - Search results and parameterized URLs should not be cited.
