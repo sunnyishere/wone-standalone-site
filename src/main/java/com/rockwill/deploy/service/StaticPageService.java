@@ -614,7 +614,9 @@ public class StaticPageService {
         return type == SitePage.SitePageType.PRODUCTS
                 || type == SitePage.SitePageType.SOLUTIONS
                 || type == SitePage.SitePageType.NEWS
-                || type == SitePage.SitePageType.SUCCESS_REFERENCE;
+                || type == SitePage.SitePageType.SUCCESS_REFERENCE
+                || type == SitePage.SitePageType.BLOG
+                || type == SitePage.SitePageType.DOCUMENTS;
     }
 
     private Set<Long> getUpdatedIdsByPageType(Long pageType, Map<Integer, Set<Long>> updatedIdsByType) {
@@ -798,6 +800,14 @@ public class StaticPageService {
             return null;
         }
         return knowledgeService.getFromApi(jobRestTemplate, route.getForwardTarget(), domain);
+    }
+
+    /** 按 CMS 转发目标拉页（如 public/detail?menuName=Products&id=123），供同步按业务 id 兜底。 */
+    DomainHtmlVo loadRefreshByApi(String domain, String forwardTarget) {
+        if (!StringUtils.hasText(forwardTarget)) {
+            return null;
+        }
+        return knowledgeService.getFromApi(jobRestTemplate, forwardTarget, domain);
     }
 
     /**

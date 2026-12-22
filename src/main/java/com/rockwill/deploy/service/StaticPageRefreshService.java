@@ -1,6 +1,7 @@
 package com.rockwill.deploy.service;
 
 import com.rockwill.deploy.utils.SiteMenuUtils;
+import com.rockwill.deploy.utils.ThymeleafUtils;
 import com.rockwill.deploy.vo.DomainHtmlVo;
 import com.rockwill.deploy.vo.SitePage;
 import com.rockwill.deploy.vo.StandaloneSyncAction;
@@ -99,9 +100,10 @@ public class StaticPageRefreshService {
         }
         Set<String> purgeUrls = new LinkedHashSet<>();
         try {
+            // knowledge 当前不传 lang：只刷英语，避免 ×语种 把单次同步拖成全站级任务
             new MenuRefresh(event, menu, lang, purgeUrls).run(previousMenu);
         } catch (RuntimeException e) {
-            log.error("Static refresh failed, domain:{}, pageType:{}", domain, pageType, e);
+            log.error("Static refresh failed, domain:{}, pageType:{}, lang:{}", domain, pageType, lang, e);
         }
         if (!purgeUrls.isEmpty()) {
             cloudflare.purgeByUrls(domain, new ArrayList<>(purgeUrls));
@@ -294,11 +296,24 @@ public class StaticPageRefreshService {
                     || type == StandaloneSyncEntityType.DOCUMENT_CATEGORY) {
                 return;
             }
+            // 列表行里用 id 对上的库 slug 直接拼详情路径（纯段不依赖 HTML 链 / 目录名带 -id）
             Set<String> slugs = staticPages.collectDeltaSlugSegments(page, Collections.singleton(entityId));
+            for (String slug : slugs) {
+                if (!isSlug(slug)) {
+                    continue;
+                }
+                updatedDetails.add(usesFlatDetails()
+                        ? menuPath + "/" + slug
+                        : menuPath + "/detail/" + slug);
+            }
+            // 兼容：行里暂时拿不到 slug 时，仍从列表 HTML 链里捞带 -id 的老路径
+            if (!slugs.isEmpty()) {
+                return;
+            }
             staticPages.getDetailLinkFromPage(page.getHtmlContent(), staticPages.getDetailCssQuery((long) pageType))
                     .stream().map(path -> path.split("[?#]", 2)[0])
                     .filter(this::isDetailPath)
-                    .filter(path -> slugs.contains(detailSlug(path)) || (slugs.isEmpty() && hasLegacyId(detailSlug(path))))
+                    .filter(path -> hasLegacyId(detailSlug(path)))
                     .forEach(updatedDetails::add);
         }
 
@@ -340,24 +355,123 @@ public class StaticPageRefreshService {
                 staticChildren(menuDirectory).stream().map(name -> menuPath + "/" + name)
                         .filter(path -> hasLegacyId(detailSlug(path))).forEach(oldDetails::add);
             }
+            // 列表未命中且磁盘也无 *-id 时（产品纯段常见）：按业务 id 直查 CMS 拿 slug 再覆盖
+            if (updatedDetails.isEmpty() && oldDetails.isEmpty()) {
+                if (publishDetailByEntityId()) {
+                    refreshProductSeries(menuDirectory, updatedDetails);
+                    return;
+                }
+                log.warn("No detail path resolved for static refresh, domain:{}, menu:{}, entityId:{}, lang:{}",
+                        domain, menuPath, entityId, lang);
+                return;
+            }
+            // 有库 slug 只发纯段；旧 *-id 只删不重发（CMS 已按纯段解析，再请求 *-id 易 404）
             Set<String> targetDetails = updatedDetails.isEmpty() ? oldDetails : updatedDetails;
             oldDetails.forEach(this::retire);
             targetDetails.stream().filter(path -> !oldDetails.contains(path)).forEach(this::retire);
             targetDetails.forEach(path -> publish(path, staticPages.loadRefreshPage(domain, path)));
-            if (pageType == SitePage.SitePageType.PRODUCTS) {
-                Set<String> productSlugs = new LinkedHashSet<>();
-                targetDetails.forEach(path -> productSlugs.add(detailSlug(path)));
-                staticChildren(menuDirectory).stream()
-                        .filter(name -> {
-                            Matcher series = PRODUCT_SERIES.matcher(name);
-                            return series.matches() && (productSlugs.contains(series.group(1)) || hasLegacyId(series.group(1)));
-                        })
-                        .map(name -> menuPath + "/" + name)
-                        .forEach(path -> {
-                            retire(path);
-                            publish(path, staticPages.loadRefreshPage(domain, path));
-                        });
+            refreshProductSeries(menuDirectory, targetDetails);
+        }
+
+        private void refreshProductSeries(Path menuDirectory, Set<String> targetDetails) {
+            if (pageType != SitePage.SitePageType.PRODUCTS || targetDetails == null || targetDetails.isEmpty()) {
+                return;
             }
+            Set<String> productSlugs = new LinkedHashSet<>();
+            targetDetails.forEach(path -> productSlugs.add(detailSlug(path)));
+            staticChildren(menuDirectory).stream()
+                    .filter(name -> {
+                        Matcher series = PRODUCT_SERIES.matcher(name);
+                        return series.matches() && (productSlugs.contains(series.group(1)) || hasLegacyId(series.group(1)));
+                    })
+                    .map(name -> menuPath + "/" + name)
+                    .forEach(path -> {
+                        retire(path);
+                        publish(path, staticPages.loadRefreshPage(domain, path));
+                    });
+        }
+
+        /**
+         * 产品/资料：列表扫不到 id、本地又无 *-id 目录时，用 public/detail?id= 直查，
+         * 从返回模型取 slug 写到 detail/{slug}（或资料同口径）。
+         */
+        private boolean publishDetailByEntityId() {
+            if (pageType != SitePage.SitePageType.PRODUCTS && pageType != SitePage.SitePageType.DOCUMENTS) {
+                return false;
+            }
+            String menuSlug = lang.isEmpty() ? menuPath : menuPath.substring(lang.length() + 1);
+            StringBuilder api = new StringBuilder("public/detail?menuName=").append(menuSlug)
+                    .append("&id=").append(entityId);
+            if (!lang.isEmpty()) {
+                api.append("&lang=").append(lang);
+            }
+            DomainHtmlVo page = staticPages.loadRefreshByApi(domain, api.toString());
+            if (!hasHtml(page)) {
+                log.warn("CMS detail-by-id returned empty HTML, domain:{}, menu:{}, entityId:{}, lang:{}",
+                        domain, menuSlug, entityId, lang);
+                return false;
+            }
+            String slug = extractSlugFromDetailModel(page);
+            if (!isSlug(slug)) {
+                log.warn("CMS detail-by-id missing usable slug, domain:{}, menu:{}, entityId:{}, lang:{}",
+                        domain, menuSlug, entityId, lang);
+                return false;
+            }
+            String path = menuPath + "/detail/" + slug;
+            updatedDetails.add(path);
+            publish(path, page);
+            log.info("Static refresh detail-by-id hit, domain:{}, path:{}, entityId:{}", domain, path, entityId);
+            return true;
+        }
+
+        @SuppressWarnings("unchecked")
+        private String extractSlugFromDetailModel(DomainHtmlVo page) {
+            if (page == null || page.getModelMap() == null) {
+                return null;
+            }
+            Map<String, Object> model = page.getModelMap();
+            Object bean = pageType == SitePage.SitePageType.DOCUMENTS
+                    ? firstNonNull(model.get("library"), model.get("document"), model.get("prod"))
+                    : firstNonNull(model.get("prod"), model.get("library"));
+            String slugFromDb = null;
+            String title = null;
+            if (bean instanceof Map) {
+                Map<String, Object> map = (Map<String, Object>) bean;
+                slugFromDb = map.get("slugUrl") == null ? null : String.valueOf(map.get("slugUrl"));
+                title = firstNonBlankText(map.get("pName"), map.get("name"), map.get("title"));
+            }
+            if (!StringUtils.hasText(slugFromDb) && model.get("slugUrl") != null) {
+                slugFromDb = String.valueOf(model.get("slugUrl"));
+            }
+            return ThymeleafUtils.resolveSlugUrl(slugFromDb, title);
+        }
+
+        private Object firstNonNull(Object... values) {
+            if (values == null) {
+                return null;
+            }
+            for (Object value : values) {
+                if (value != null) {
+                    return value;
+                }
+            }
+            return null;
+        }
+
+        private String firstNonBlankText(Object... values) {
+            if (values == null) {
+                return null;
+            }
+            for (Object value : values) {
+                if (value == null) {
+                    continue;
+                }
+                String text = String.valueOf(value).trim();
+                if (!text.isEmpty() && !"null".equalsIgnoreCase(text)) {
+                    return text;
+                }
+            }
+            return null;
         }
 
         private void publish(String path, DomainHtmlVo page) {
