@@ -93,17 +93,32 @@ public class StaticPageRefreshService {
             log.warn("No matching CMS menu for static refresh, domain:{}, pageType:{}", domain, pageType);
             return;
         }
+        boolean refreshAllDocumentLanguages = event.getEntityType() == StandaloneSyncEntityType.DOCUMENT_CATEGORY
+                && event.getLang() == null;
         String lang = resolveLanguage(event);
         if (lang == null) {
             log.warn("Skip static refresh for unsupported language, domain:{}, eventId:{}", domain, event.getEventId());
             return;
         }
         Set<String> purgeUrls = new LinkedHashSet<>();
-        try {
-            // knowledge 当前不传 lang：只刷英语，避免 ×语种 把单次同步拖成全站级任务
-            new MenuRefresh(event, menu, lang, purgeUrls).run(previousMenu);
-        } catch (RuntimeException e) {
-            log.error("Static refresh failed, domain:{}, pageType:{}, lang:{}", domain, pageType, lang, e);
+        Set<String> languages = new LinkedHashSet<>();
+        languages.add(lang);
+        if (refreshAllDocumentLanguages) {
+            SiteMenuUtils.getLangList(domain).stream()
+                    .filter(language -> language != null && LANGUAGE.matcher(language).matches())
+                    .forEach(languages::add);
+        }
+        for (String language : languages) {
+            try {
+                MenuRefresh refresh = new MenuRefresh(event, menu, language, purgeUrls);
+                if (refreshAllDocumentLanguages) {
+                    refresh.refreshDocumentCategory();
+                } else {
+                    refresh.run(previousMenu);
+                }
+            } catch (RuntimeException e) {
+                log.error("Static refresh failed, domain:{}, pageType:{}, lang:{}", domain, pageType, language, e);
+            }
         }
         if (!purgeUrls.isEmpty()) {
             cloudflare.purgeByUrls(domain, new ArrayList<>(purgeUrls));
@@ -213,6 +228,51 @@ public class StaticPageRefreshService {
                 }
             }
             return page;
+        }
+
+        private void refreshDocumentCategory() {
+            DomainHtmlVo menuPage = staticPages.loadRefreshPage(domain, menuPath);
+            if (!hasHtml(menuPage)) {
+                return;
+            }
+            if (menuPage.getModelMap() == null) {
+                refreshCategories(menuPage);
+                return;
+            }
+
+            Map<String, String> visibleCategories = new LinkedHashMap<>();
+            readCategories(menuPage.getModelMap().get("association"), visibleCategories);
+            Map<String, String> hiddenCategories = new LinkedHashMap<>();
+            readCategories(menuPage.getModelMap().get("hiddenDocumentCategories"), hiddenCategories);
+            categorySlugs.addAll(visibleCategories.values());
+            categorySlugs.addAll(hiddenCategories.values());
+            categorySlugs.addAll(StaticPageService.docFixedList);
+
+            String categoryId = entityId.toString();
+            Set<String> oldSegments = readStaticCategories().getOrDefault(categoryId, Collections.emptySet());
+            String hiddenSegment = hiddenCategories.get(categoryId);
+            if (hiddenSegment == null && !visibleCategories.containsKey(categoryId)) {
+                // CMS 可能只返回部分分类，沿用旧 URL 回查。
+                oldSegments.forEach(segment -> refreshListing(menuPath + "/" + segment));
+            } else {
+                oldSegments.forEach(segment -> retireListing(menuPath + "/" + segment));
+                if (hiddenSegment != null) {
+                    retireListing(menuPath + "/" + hiddenSegment);
+                }
+            }
+
+            // 资料分类筛选会渲染在栏目、其他分类及固定筛选页中。
+            retireListing(menuPath);
+            publish(menuPath, menuPage);
+            visibleCategories.forEach((id, segment) -> {
+                String path = menuPath + "/" + segment;
+                if (categoryId.equals(id)) {
+                    refreshListing(path);
+                } else {
+                    retireListing(path);
+                }
+            });
+            StaticPageService.docFixedList.forEach(segment -> retireListing(menuPath + "/" + segment));
         }
 
         private void refreshCategories(DomainHtmlVo menuPage) {

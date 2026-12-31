@@ -1,13 +1,14 @@
 
 <!doctype html>
 <html class="no-js" th:lang="${currentLang != null ? currentLang:'en' }" th:with="templateType='product-detail'">
-<head>
+<head th:with="seoPageTitle=${pageTitle},
+               seoPageDescription=${pageContent}">
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
-    <title th:text="${prod.name}"></title>
+    <title th:text="${seoPageTitle}"></title>
     <meta name="keywords" th:content="${tdkKeywords != null ? #strings.listJoin(tdkKeywords, ',') : ''}"/>
-    <meta name="description" th:content="${prod.description} ?: ''"/>
+    <meta name="description" th:content="${seoPageDescription} ?: ''"/>
 
     <link rel="canonical" th:href="${websiteUrl}"/>
 
@@ -15,8 +16,8 @@
     <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
     <meta name="bingbot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
 
-    <meta property="og:title" th:content="${prod.name}"/>
-    <meta property="og:description" th:content="${prod.description}"/>
+    <meta property="og:title" th:content="${seoPageTitle}"/>
+    <meta property="og:description" th:content="${seoPageDescription}"/>
     <meta property="og:url" th:content="${websiteUrl}"/>
     <link th:if="${not #lists.isEmpty(langList) and langList.size() > 1}" rel="alternate" hreflang="x-default" th:href="${websitePath  + pageName + suffix}"/>
     <th:block th:if="${not #lists.isEmpty(langList) and langList.size() > 1}"
@@ -27,8 +28,8 @@
     <meta property="og:locale" th:content="${currentLang}"/>
     <meta property="og:site_name" th:content="${prodBrand.eName ?: 'DefaultBrand'}"/>
 
-    <meta name="twitter:title" th:content="${prod.name}"/>
-    <meta name="twitter:description" th:content="${prod.description}"/>
+    <meta name="twitter:title" th:content="${seoPageTitle}"/>
+    <meta name="twitter:description" th:content="${seoPageDescription}"/>
     <meta name="twitter:site" th:content="'@'+${prodBrand.eName ?: 'DefaultBrand'}"/>
     <meta name="twitter:card" content="summary_large_image"/>
     <meta name="twitter:creator" th:content="'@'+${prodBrand.eName ?: 'DefaultBrand'}"/>

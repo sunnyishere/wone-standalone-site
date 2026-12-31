@@ -6,6 +6,7 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONException;
 import com.alibaba.fastjson2.JSONObject;
 import com.alibaba.fastjson2.JSONWriter;
+import com.fasterxml.jackson.databind.util.StdDateFormat;
 import com.rockwill.deploy.conf.BrandConfig;
 import com.rockwill.deploy.conf.GoogleTagProperties;
 import com.rockwill.deploy.conf.SiteContentProperties;
@@ -54,6 +55,7 @@ import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.text.ParseException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -291,6 +293,7 @@ public class RockwillKnowledgeService {
                         }
                     }
                     fillCommonModel(model, host);
+                    Date detailUpdated = readDetailUpdated(model);
                     handleDateKey(model);
                     handleLibraryFileSize(model);
                     sanitizeRichText(model);
@@ -332,6 +335,7 @@ public class RockwillKnowledgeService {
                             }
                             domainHtmlVo.setHtmlContent(content);
                             domainHtmlVo.setModelMap(model);
+                            domainHtmlVo.setDetailUpdated(detailUpdated);
                             if (model.containsKey("pageData")) {
                                 Map<String, Object> pageMap = (Map<String, Object>) model.get("pageData");
                                 domainHtmlVo.setTotalPages(Integer.parseInt(pageMap.get("totalPages").toString()));
@@ -1284,6 +1288,52 @@ public class RockwillKnowledgeService {
                 }
                 model.put(key, object.toJSONString());
             }
+        }
+    }
+
+    private Date readDetailUpdated(Map<String, Object> model) {
+        String detailKey;
+        switch (String.valueOf(model.get("templateName"))) {
+            case "products-details":
+                detailKey = "prod";
+                break;
+            case "solutions-details":
+                detailKey = "article";
+                break;
+            case "library-details":
+                detailKey = "library";
+                break;
+            case "blog-detail":
+                detailKey = "blog";
+                break;
+            case "new-details":
+                detailKey = "news";
+                break;
+            case "successcase-details":
+                detailKey = "successCase";
+                break;
+            default:
+                return null;
+        }
+
+        Object detail = model.get(detailKey);
+        if (!(detail instanceof Map)) {
+            return null;
+        }
+        Object updated = ((Map<?, ?>) detail).get("updated");
+        if (updated instanceof Number) {
+            return new Date(((Number) updated).longValue());
+        }
+        if (!(updated instanceof String) || StringUtils.isBlank((String) updated)) {
+            return null;
+        }
+
+        // 在模板日期转换为仅日期之前，保留接口提供的时间精度。
+        String value = ((String) updated).trim().replace(' ', 'T');
+        try {
+            return new StdDateFormat().withTimeZone(TimeZone.getDefault()).withLenient(false).parse(value);
+        } catch (ParseException e) {
+            return null;
         }
     }
 

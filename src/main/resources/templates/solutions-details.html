@@ -1,14 +1,16 @@
 <!doctype html>
 <html class="no-js" th:lang="${currentLang != null ? currentLang:'en' }" th:with="templateType='solution-detail'">
 
-<head>
+<head th:with="seoPageTitle=${pageTitle},
+               seoPageDescription=${pageContent}">
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
-    <title th:attr="data-title=${article.title}" th:text="${article.title}"></title>
+    <title th:attr="data-title=${article.title}" th:text="${seoPageTitle}"></title>
 
     <meta name="description"
-          th:content="${article?.description ?: ''}"/>
+          th:content="${seoPageDescription} ?: ''"/>
+    <meta name="keywords" th:content="${pageKeyword} ?: ''"/>
     <link rel="canonical" th:href="${websiteUrl}"/>
     <link th:if="${not #lists.isEmpty(langList) and langList.size() > 1}" rel="alternate" hreflang="x-default" th:href="${websitePath + pageName + suffix}"/>
     <th:block th:if="${not #lists.isEmpty(langList) and langList.size() > 1}"
@@ -21,7 +23,7 @@
     <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
     <meta name="bingbot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"/>
 
-    <meta property="og:title" th:content="${article.title}"/>
+    <meta property="og:title" th:content="${seoPageTitle}"/>
     <meta property="og:url"
           th:attr="content=${websiteUrl}"/>
     <meta property="og:type" content="article"/>
@@ -29,7 +31,7 @@
     <meta property="og:locale" th:content="${currentLang} ?: 'en'"/>
     <meta property="og:site_name" th:content="${prodBrand.eName ?: 'DefaultBrand'}"/>
 
-    <meta name="twitter:title" th:content="${article.title}"/>
+    <meta name="twitter:title" th:content="${seoPageTitle}"/>
     <meta name="twitter:site" th:content="'@'+${prodBrand.eName ?: 'DefaultBrand'}"/>
     <meta name="twitter:card" content="summary_large_image"/>
     <meta name="twitter:image" th:attr="content=${article.iconUrl}"/>
@@ -38,10 +40,10 @@
 
     <!-- Open Graph描述 -->
     <meta property="og:description"
-          th:content="${article?.description ?: ''}"/>
+          th:content="${seoPageDescription} ?: ''"/>
     <!-- Twitter描述 -->
     <meta property="twitter:description"
-          th:content="${article?.description ?: ''}"/>
+          th:content="${seoPageDescription} ?: ''"/>
 
 
     <meta name="format-detection" content="telephone=no"/>

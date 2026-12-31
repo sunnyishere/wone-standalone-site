@@ -34,7 +34,10 @@ public final class SyncRequestRateLimiter {
             acceptedTimes.remove();
         }
 
-        SyncKey key = new SyncKey(event.getDeployDomain(), event.getEntityType(), event.getEntityId(), language);
+        boolean allDocumentLanguages = event.getEntityType() == StandaloneSyncEntityType.DOCUMENT_CATEGORY
+                && event.getLang() == null;
+        SyncKey key = new SyncKey(event.getDeployDomain(), event.getEntityType(), event.getEntityId(),
+                language, allDocumentLanguages);
         Long acceptedAt = acceptedRequests.putIfAbsent(key, now);
         if (acceptedAt == null) {
             return 0;
@@ -49,5 +52,6 @@ public final class SyncRequestRateLimiter {
         StandaloneSyncEntityType entityType;
         Long entityId;
         String language;
+        boolean allDocumentLanguages;
     }
 }

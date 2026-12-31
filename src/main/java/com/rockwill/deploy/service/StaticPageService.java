@@ -566,7 +566,9 @@ public class StaticPageService {
                 }
                 saveHtml(domain, detailUrl, subVo == null ? "" : subVo.getHtmlContent());
                 if (subVo != null) {
-                    addWebSitemap(subVo.getHtmlContent(), "/" + detailUrl, getPriorityByPageType(sitePage.getPageType().intValue()), domain, lang, sitePage.getPageType().intValue());
+                    int pageType = sitePage.getPageType().intValue();
+                    addWebSitemap(subVo.getHtmlContent(), "/" + detailUrl, getPriorityByPageType(pageType),
+                            domain, lang, pageType, subVo.getDetailUpdated());
                     // 型号链接（-series{id}）不再全量静态化，改由 /page/** 路由按需渲染
                         /*
                         if (detailUrl.contains(sitePage.getPageName() + "/detail")) {
@@ -935,6 +937,11 @@ public class StaticPageService {
     }
 
     private void addWebSitemap(String html, String uri, double priority, String domain, String lang, int pageType) {
+        addWebSitemap(html, uri, priority, domain, lang, pageType, new Date());
+    }
+
+    private void addWebSitemap(String html, String uri, double priority, String domain, String lang, int pageType,
+                               Date lastMod) {
         if (ObjectUtils.isEmpty(html)) {
             return;
         }
@@ -947,15 +954,17 @@ public class StaticPageService {
         ConcurrentHashMap<String, SitemapGroup> groups =
                 typeGroups.computeIfAbsent(pageType, k -> new ConcurrentHashMap<>());
 
-        SitemapGroup group = groups.computeIfAbsent(uriBase, k -> {
-            SitemapGroup g = new SitemapGroup(uriBase, pageType);
-            g.setLastMod(new Date());
-            return g;
-        });
-
         SitemapGroup.LangEntry entry = new SitemapGroup.LangEntry(uri, lang, priority, isDefault);
-        group.getLangEntries().put(lang, entry);
-        group.setLastMod(new Date());
+        groups.compute(uriBase, (key, group) -> {
+            if (group == null) {
+                group = new SitemapGroup(uriBase, pageType);
+                group.setLastMod(lastMod);
+            } else if (lastMod != null && (group.getLastMod() == null || lastMod.after(group.getLastMod()))) {
+                group.setLastMod(lastMod);
+            }
+            group.getLangEntries().put(lang, entry);
+            return group;
+        });
     }
 
     /**

@@ -5,12 +5,13 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
-    <title th:text="${news.title}"></title>
-    <meta name="description" th:content="${news.description} ?: ''" />
+    <title th:text="${pageTitle}"></title>
+    <meta name="description" th:content="${pageContent} ?: ''" />
+    <meta name="keywords" th:content="${pageKeyword} ?: ''" />
 
     <link rel="canonical" th:href="${websiteUrl}" />
-    <meta property="og:title" th:content="${news.title}" />
-    <meta property="og:description" th:content="${news.description} ?: ''" />
+    <meta property="og:title" th:content="${pageTitle}" />
+    <meta property="og:description" th:content="${pageContent} ?: ''" />
     <meta property="og:url" th:attr="content=${websiteUrl}" />
     <link th:if="${not #lists.isEmpty(langList) and langList.size() > 1}" rel="alternate" hreflang="x-default" th:href="${websitePath  + pageName + suffix}"/>
     <th:block th:if="${not #lists.isEmpty(langList) and langList.size() > 1}"
@@ -22,8 +23,8 @@
     <meta property="og:image" th:attr="content=${news.iconUrl}" />
     <meta property="og:site_name" th:content="${prodBrand.eName ?: 'DefaultBrand'}" />
 
-    <meta name="twitter:title" th:content="${news.title}" />
-    <meta name="twitter:description" th:content="${news.description} ?: ''" />
+    <meta name="twitter:title" th:content="${pageTitle}" />
+    <meta name="twitter:description" th:content="${pageContent} ?: ''" />
     <meta name="twitter:site" th:attr="content='@' + ${prodBrand.eName ?: 'DefaultBrand'}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:creator" th:attr="content='@' + ${prodBrand.eName ?: 'DefaultBrand'}" />

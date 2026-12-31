@@ -1,7 +1,7 @@
 <!doctype html>
 <html class="no-js" th:lang="${currentLang != null ? currentLang:'en' }" th:with="templateType='success-detail'">
 
-<head th:with="seoPageTitle=${#strings.isEmpty(successCase.seoTitle) ? successCase.title : successCase.seoTitle}">
+<head th:with="seoPageTitle=${pageTitle},seoPageDescription=${pageContent}">
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
@@ -14,25 +14,22 @@
               th:each="transLang : ${langList}" >
         <link rel="alternate" th:hreflang="${transLang.lang}" th:href="${websitePath + (transLang.lang!= 'en'?transLang.lang + '/':'') + pageName + suffix}" />
     </th:block>
-    <meta name="description"
-          th:content="${successCase.description} + '-' + ${prodBrand.eName}"/>
+    <meta name="description" th:content="${seoPageDescription} ?: ''"/>
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" th:content="${currentLang} ?: 'en'"/>
     <meta property="og:title" th:content="${seoPageTitle}" />
-    <meta property="og:description" th:attr="content=${successCase.description} + '-' + ${prodBrand.eName}" />
+    <meta property="og:description" th:content="${seoPageDescription} ?: ''" />
     <meta property="og:url" th:attr="content=${websiteUrl}" />
     <meta property="og:image" th:attr="content=${successCase.iconUrl}" />
     <meta property="og:site_name" th:content="${prodBrand.eName ?: 'DefaultBrand'}" />
 
-    <meta name="keywords"
-          th:if="${not #strings.isEmpty(successCase.keywords)}"
-          th:content="${#strings.replace(successCase.keywords, '#', ',')}"/>
+    <meta name="keywords" th:content="${pageKeyword} ?: ''"/>
 
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" th:content="${seoPageTitle}" />
-    <meta name="twitter:description" th:attr="content=${successCase.description} + '-' + ${prodBrand.eName}" />
+    <meta name="twitter:description" th:content="${seoPageDescription} ?: ''" />
     <meta name="twitter:site" th:attr="content='@' + ${prodBrand.eName}" />
     <meta name="twitter:creator" th:attr="content='@' + ${prodBrand.eName}" />
 

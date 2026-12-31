@@ -3,9 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title th:text="${library.name}"></title>
-    <meta name="description" th:content="${library.description ?: library.name}">
-    <meta name="keywords" th:content="${library.label ?: ''}">
+    <title th:text="${pageTitle}"></title>
+    <meta name="description" th:content="${pageContent}">
+    <meta name="keywords" th:content="${pageKeyword} ?: ''">
     <link rel="canonical" th:href="${websiteUrl}"/>
     <meta name="robots" content="follow, index, max-snippet:-1, max-video-preview:-1, max-image-preview:large">
     <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
@@ -15,14 +15,14 @@
               th:each="transLang : ${langList}" >
         <link rel="alternate" th:hreflang="${transLang.lang}" th:href="${websitePath + (transLang.lang!= 'en'?transLang.lang + '/':'') + pageName + suffix}" />
     </th:block>
-    <meta property="og:title" th:content="${library.name}">
-    <meta property="og:description" th:content="${library.description ?: library.name}">
+    <meta property="og:title" th:content="${pageTitle}">
+    <meta property="og:description" th:content="${pageContent}">
     <meta property="og:type" content="article">
     <meta property="og:image" th:content="${library.icon}">
     <meta property="og:locale" th:content="${currentLang}">
     <meta property="og:site_name" th:content="${prodBrand.eName ?: 'DefaultBrand'}">
-    <meta name="twitter:title" th:content="${library.name}">
-    <meta name="twitter:description" th:content="${library.description ?: library.name}">
+    <meta name="twitter:title" th:content="${pageTitle}">
+    <meta name="twitter:description" th:content="${pageContent}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:image" th:content="${library.icon}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
